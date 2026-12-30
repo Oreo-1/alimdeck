@@ -35,7 +35,7 @@ Then enter the server in the app under **Settings**.
 
 ## Configuration
 
-Behaviour such as the dashboard's update speed, warning levels, the terminal's font, timeouts and the start page is set in **`app.config.js`**. Every value is explained there. `pnpm dev` picks changes up by itself; the packaged app needs a new `pnpm build`. Wrong values stop the build with a message.
+Behaviour such as the dashboard's update speed, warning levels, the terminal's font and colours, timeouts and the start page is set in **`app.config.js`**. Every value is explained there. `pnpm dev` picks changes up by itself; the packaged app needs a new `pnpm build`. Wrong values stop the build with a message.
 
 ### Graphics cards
 
@@ -51,6 +51,7 @@ The dashboard finds them by itself; nothing is shown if there are none.
 |---|---|
 | `Ctrl+Shift+C` / `Ctrl+Shift+V` | Copy / paste |
 | `Ctrl+C` | Interrupt, as usual |
+| `Ctrl+Backspace` | Deletes the word before the cursor (sends `Ctrl+W`) |
 | `Ctrl`+click | Opens a link in the browser |
 | `Ctrl+1` / `2` / `3` | Switches pages; terminals keep running |
 | `Enter` | Starts a new session after one ended |

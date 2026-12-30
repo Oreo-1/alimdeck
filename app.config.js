@@ -1,7 +1,7 @@
 // How the app behaves. Change a value and save.
 // `pnpm dev` picks changes up by itself; the packaged app needs a new `pnpm build`.
 //
-// Elsewhere: colours and corners are in src/app.css, window size is in neutralino.config.json,
+// Elsewhere: the app's own colours and corners are in src/app.css, window size is in neutralino.config.json,
 // and your server's address is in the app under Settings.
 
 export default {
@@ -29,6 +29,35 @@ export default {
     /** Lines you can scroll back, per terminal. */
     scrollbackLines: 5000,
     cursorBlink: true,
+    /** Bold text uses the bright version of its colour. foot has this off. */
+    boldInBrightColors: false,
+    /** Copied from ~/.config/fish/sequences.txt, which sets the colours of foot. Each one is '#rrggbb'. */
+    colors: {
+      background: '#131317',
+      foreground: '#e5e1e7',
+      cursor: '#c6c4e0',
+      cursorAccent: '#131317', // the letter under the cursor
+      selectionBackground: '#c6c4e0',
+      selectionForeground: '#131317',
+
+      black: '#353434',
+      red: '#ac73ff',
+      green: '#44def5',
+      yellow: '#ffdcf2',
+      blue: '#99aad8',
+      magenta: '#b49fea',
+      cyan: '#9dceff',
+      white: '#e8d3de',
+
+      brightBlack: '#ac9fa9',
+      brightRed: '#c093ff',
+      brightGreen: '#89ecff',
+      brightYellow: '#fff0f6',
+      brightBlue: '#b5c1dd',
+      brightMagenta: '#c9b5f4',
+      brightCyan: '#bae0ff',
+      brightWhite: '#ffffff',
+    },
   },
 
   apps: {

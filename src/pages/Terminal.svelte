@@ -1,5 +1,6 @@
 <script>
   import { untrack } from 'svelte';
+  import config from '../../app.config.js';
   import { store } from '../lib/store.svelte.js';
   import { isConfigured } from '../lib/ssh.js';
   import { ui, showPage } from '../lib/ui.svelte.js';
@@ -30,7 +31,7 @@
 </PageHeader>
 
 {#if terminals.list.length}<TerminalTabs />{/if}
-<div class="views">
+<div class="views" style:--terminal-bg={config.terminal.colors.background}>
   {#each terminals.list as terminal (terminal.id)}
     <TerminalView {terminal} isVisible={isShown && terminal.id === terminals.activeId} />
   {:else}

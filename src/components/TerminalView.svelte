@@ -19,6 +19,9 @@
   const RESET_MODES = '\x1b[!p\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1004l\x1b[?2004l\x1b[0m\x1b[?25h';
   const LEAVE_FULL_SCREEN = '\x1b[?1049l'; // also moves the cursor, so only for a program that was full-screen
 
+  // Ctrl+W, which shells and vim know. Alt+Backspace starts with Escape, so it would leave vim's insert mode.
+  const DELETE_WORD = '\x17';
+
   let container;
   let term;
   let fitter;
@@ -40,6 +43,11 @@
 
   /** Runs for every key before xterm.js handles it. false: xterm.js ignores the key. */
   function onKey(event) {
+    if (event.code === 'Backspace' && event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey) {
+      event.preventDefault();
+      if (event.type === 'keydown') term.input(DELETE_WORD);
+      return false;
+    }
     if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey) return true;
     if (event.code === 'KeyC') {
       event.preventDefault();
@@ -51,36 +59,14 @@
   }
 
   onMount(() => {
-    const color = (name) => getComputedStyle(container).getPropertyValue(name).trim();
     term = new Terminal({
       fontSize: config.terminal.fontSize,
       fontFamily: config.terminal.fontFamily,
       scrollback: config.terminal.scrollbackLines,
       cursorBlink: config.terminal.cursorBlink,
       linkHandler: { activate: openLink },
-      theme: {
-        background: color('--terminal-bg'),
-        foreground: color('--text'),
-        cursor: color('--accent-hover'),
-        cursorAccent: color('--terminal-bg'),
-        selectionBackground: '#3a5080',
-        black: '#2c313b',
-        red: '#f0605f',
-        green: '#3fb56b',
-        yellow: '#e5b045',
-        blue: '#5b8def',
-        magenta: '#c17ce0',
-        cyan: '#46b9c9',
-        white: '#c9cedb',
-        brightBlack: '#7a8394',
-        brightRed: '#ff8a88',
-        brightGreen: '#6fd394',
-        brightYellow: '#ffd070',
-        brightBlue: '#8fb3f7',
-        brightMagenta: '#d9a3f0',
-        brightCyan: '#7ed8e4',
-        brightWhite: '#ffffff',
-      },
+      drawBoldTextInBrightColors: config.terminal.boldInBrightColors,
+      theme: config.terminal.colors,
     });
     fitter = new FitAddon();
     term.loadAddon(fitter);
@@ -143,6 +129,6 @@
     background: var(--surface);
   }
   .notice .btn { flex: none; }
-  .screen { flex: 1; min-height: 0; padding: 10px 4px 6px 12px; background: var(--terminal-bg); }
+  .screen { flex: 1; min-height: 0; padding: 10px 4px 6px 12px; }
   .xterm-holder { height: 100%; }
 </style>

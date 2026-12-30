@@ -1,6 +1,7 @@
 <script>
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
+  import config from '../../app.config.js';
   import { store } from '../lib/store.svelte.js';
   import { terminals, openTerminal, closeTerminal } from '../lib/terminals.svelte.js';
 
@@ -13,7 +14,7 @@
   }
 </script>
 
-<nav aria-label="Terminals">
+<nav aria-label="Terminals" style:--terminal-bg={config.terminal.colors.background}>
   {#each terminals.list as terminal (terminal.id)}
     <!-- Middle click is an extra; the close button does the same. -->
     <div class={['tab', { active: terminals.activeId === terminal.id }]} role="presentation" onauxclick={(e) => onauxclick(e, terminal.id)}>
