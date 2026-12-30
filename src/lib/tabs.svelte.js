@@ -1,5 +1,6 @@
-import { net, os, events } from '@neutralinojs/lib';
+import { net, events } from '@neutralinojs/lib';
 import config from '../../app.config.js';
+import { openUrl } from './open.js';
 import { spawn } from './process.js';
 import { shell } from './shell.svelte.js';
 import { store } from './store.svelte.js';
@@ -32,11 +33,7 @@ export function openApp(app) {
   showTab(app.id);
 }
 
-export function openInBrowser(port) {
-  const url = directUrl(store.settings, port);
-  if (shell.connected) os.open(url);
-  else window.open(url, '_blank', 'noopener');
-}
+export const openInBrowser = (port) => openUrl(directUrl(store.settings, port));
 
 export function closeTab(id) {
   const index = tabs.findIndex((tab) => tab.id === id);
@@ -177,8 +174,7 @@ export function handleNewWindows() {
   events.on('newWindowRequest', ({ detail }) => {
     if (!URL.canParse(detail)) return;
     const url = new URL(detail);
-    if (!['http:', 'https:'].includes(url.protocol)) return;
     const tab = tabs.find(({ id }) => url.hostname === '127.0.0.1' && Number(url.port) === tunnels.get(id)?.localPort);
-    os.open(tab ? directUrl(store.settings, tab.port) + url.pathname + url.search + url.hash : url.href);
+    openUrl(tab ? directUrl(store.settings, tab.port) + url.pathname + url.search + url.hash : url.href);
   });
 }

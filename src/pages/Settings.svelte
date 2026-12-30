@@ -4,6 +4,7 @@
   import { connectStats } from '../lib/stats.svelte.js';
   import { closeAllTabs } from '../lib/tabs.svelte.js';
   import { closeAllTerminals } from '../lib/terminals.svelte.js';
+  import { chat, signOut } from '../lib/chat.svelte.js';
   import { isHost, isUser, isPort, parsePort } from '../lib/ssh.js';
   import PageHeader from '../components/PageHeader.svelte';
   import Status from '../components/Status.svelte';
@@ -34,6 +35,8 @@
     const next = { host: host.trim(), user: user.trim(), port: parsePort(port), pocketbaseUrl: pocketbaseUrl.trim() };
     const old = store.settings;
     const serverChanged = ['host', 'user', 'port'].some((key) => next[key] !== old[key]);
+    // The login belongs to the old address.
+    if (next.pocketbaseUrl !== old.pocketbaseUrl && chat.user) await signOut();
     await saveSettings(next);
     saved = !store.error;
     if (serverChanged) {

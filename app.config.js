@@ -77,5 +77,7 @@ export default {
   files: {
     /** Largest total size of the files in one message. The Cloudflare tunnel refuses more than about 100. */
     maxUploadMiB: 95,
+    /** Newest messages kept on this computer, for a quick start and offline reading. 0 keeps none. */
+    offlineMessages: 500,
   },
 };

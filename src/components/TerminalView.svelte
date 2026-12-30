@@ -3,10 +3,10 @@
   import { Terminal } from '@xterm/xterm';
   import { FitAddon } from '@xterm/addon-fit';
   import { WebLinksAddon } from '@xterm/addon-web-links';
-  import { os } from '@neutralinojs/lib';
   import { onMount, untrack } from 'svelte';
   import RotateCw from '@lucide/svelte/icons/rotate-cw';
   import config from '../../app.config.js';
+  import { openUrl } from '../lib/open.js';
   import { store } from '../lib/store.svelte.js';
   import { isConfigured } from '../lib/ssh.js';
   import { showPage } from '../lib/ui.svelte.js';
@@ -28,7 +28,7 @@
   let isStopped = $derived(terminal.status === 'ended' || terminal.status === 'error');
 
   function openLink(event, url) {
-    if ((event.ctrlKey || event.metaKey) && /^https?:\/\//i.test(url)) os.open(url);
+    if (event.ctrlKey || event.metaKey) openUrl(url);
   }
 
   function start() {

@@ -23,6 +23,9 @@ importers:
       '@xterm/xterm':
         specifier: ^6.0.0
         version: 6.0.0
+      pocketbase:
+        specifier: ^0.30.0
+        version: 0.30.0
     devDependencies:
       '@neutralinojs/neu':
         specifier: ^11.8.0
@@ -589,6 +592,9 @@ packages:
   png2icons@2.0.1:
     resolution: {integrity: sha512-GDEQJr8OG4e6JMp7mABtXFSEpgJa1CCpbQiAR+EjhkHJHnUL9zPPtbOrjsMD8gUbikgv3j7x404b0YJsV3aVFA==}
     hasBin: true
+
+  pocketbase@0.30.0:
+    resolution: {integrity: sha512-jmNY/uR2OnadUGJlI5ToTa6IB/vWuWV3PJTPl8xFcMI73zk79q1xmvYvOVrQqKjUNcwRm+gOxgL/HSixtm2uZw==}
 
   postcss@8.5.35:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
@@ -1211,6 +1217,8 @@ snapshots:
   picomatch@4.0.7: {}
 
   png2icons@2.0.1: {}
+
+  pocketbase@0.30.0: {}
 
   postcss@8.5.35:
     dependencies:

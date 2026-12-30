@@ -34,6 +34,7 @@ const RULES = {
     'a list of whole numbers from 1 to 3600, such as [2, 5, 10]',
   ],
   'files.maxUploadMiB': [(v) => Number.isFinite(v) && v > 0, 'a number above 0'],
+  'files.offlineMessages': [(v) => Number.isInteger(v) && v >= 0 && v <= 5000, 'a whole number from 0 to 5000'],
 };
 
 /** Throws an Error listing every wrong value. */

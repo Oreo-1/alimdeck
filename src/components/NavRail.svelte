@@ -1,22 +1,24 @@
 <script>
+  import { getUnread } from '../lib/chat.svelte.js';
   import { ui, mainPages, settingsPage, showPage } from '../lib/ui.svelte.js';
 </script>
 
-{#snippet item(page, shortcut)}
+{#snippet item(page, shortcut, unread = 0)}
   <button
     class="item"
-    aria-label={page.label}
+    aria-label={unread ? `${page.label}, ${unread} new` : page.label}
     aria-current={ui.tab === null && ui.page === page.id ? 'page' : undefined}
     onclick={() => showPage(page.id)}
   >
     <page.icon size={22} />
+    {#if unread}<span class="unread" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>{/if}
     <span class="tip" aria-hidden="true">{page.label}{#if shortcut}<kbd>{shortcut}</kbd>{/if}</span>
   </button>
 {/snippet}
 
 <nav aria-label="Main">
   {#each mainPages as page, i (page.id)}
-    {@render item(page, `Ctrl+${i + 1}`)}
+    {@render item(page, `Ctrl+${i + 1}`, page.id === 'files' ? getUnread() : 0)}
   {/each}
   <div class="spacer"></div>
   {@render item(settingsPage)}
@@ -49,6 +51,21 @@
   }
   .item:hover { background: var(--surface-3); color: var(--text); }
   .item[aria-current] { background: var(--accent-soft); color: var(--accent-hover); }
+
+  .unread {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    min-width: 17px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 17px;
+    text-align: center;
+  }
 
   .tip {
     position: absolute;

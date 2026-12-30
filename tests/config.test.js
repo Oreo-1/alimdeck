@@ -21,6 +21,7 @@ test('wrong values are named', () => {
     ['connection', 'reconnectSeconds', []],
     ['connection', 'reconnectSeconds', [2, 0]],
     ['files', 'maxUploadMiB', -1],
+    ['files', 'offlineMessages', 1.5],
   ]) assert.throws(() => checkConfig(withValue(group, key, value)), new RegExp(`${group}\\.${key} must be`));
   assert.throws(() => checkConfig({ ...config, startPage: 'home' }), /startPage must be one of/);
   for (const red of ['red', '#f00', undefined]) {

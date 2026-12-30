@@ -17,7 +17,12 @@
   },
   "nativeAllowList": [
     "app.*",
+    "filesystem.appendBinaryFile",
+    "filesystem.getStats",
+    "filesystem.move",
+    "filesystem.remove",
     "net.request",
+    "os.getPath",
     "os.getSpawnedProcesses",
     "os.open",
     "os.spawnProcess",
@@ -26,6 +31,9 @@
     "storage.setData"
   ],
   "commandAllowList": ["ssh"],
+  "filesystemScopes": {
+    "${NL_OSDOWNLOADSPATH}": "read-write"
+  },
   "modes": {
     "window": {
       "title": "Server Alim",

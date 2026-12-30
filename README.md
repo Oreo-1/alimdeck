@@ -6,7 +6,7 @@ Desktop app for my home server, built with Svelte and Neutralinojs.
 |---|---|---|
 | Dashboard | Server resources, tiles for apps by port, custom icons | Working |
 | Terminal | xterm.js over SSH, signed in with my SSH key | Working |
-| Files | Desktop client for `ft-chat` (PocketBase) | Layout with sample data |
+| Files | Desktop client for `ft-chat` (PocketBase) | Working |
 
 ## Setup
 
@@ -31,7 +31,7 @@ This should end with `OK`:
 ssh -o BatchMode=yes USER@HOST 'head -1 /proc/stat && df -P / && python3 --version && echo OK'
 ```
 
-Then enter the server in the app under **Settings**.
+Then enter the server in the app under **Settings**, and the PocketBase address for the Files page. That page needs the two `ft-chat` collections and a user in `ft_users`.
 
 ## Configuration
 
@@ -59,6 +59,16 @@ The dashboard finds them by itself; nothing is shown if there are none.
 - Closing a tab or the app ends what runs in it. Use `tmux` on the server for anything that must survive that or a lost connection.
 - The server's welcome text and "Last login" aren't shown. Your shell's startup files do run.
 
+## Files
+
+- Messages are shared live with the phone app. This app writes `desktop` as the device.
+- Attach files with the button, by dragging them in, or by pasting a screenshot. A file copied in the file manager can't be pasted.
+- One message holds 20 files and 95 MiB together, because the Cloudflare tunnel refuses more than 100 MB.
+- Downloads go to your Downloads folder and never overwrite a file.
+- The newest messages are kept on this computer for offline reading (`files.offlineMessages`), without the pictures and files. **Sign out** deletes them.
+- File links need no login: anyone who has the exact link can download that file.
+- PocketBase stores simplified file names. Spaces and symbols become `_`, and a name without any Latin letters or digits is replaced by random ones.
+
 ## Commands
 
 | Command | What it does |
@@ -68,7 +78,7 @@ The dashboard finds them by itself; nothing is shown if there are none.
 | `pnpm build` | Builds the app for all platforms into `dist/server-alim/` |
 | `pnpm build:web` | Builds only the UI into `www/` |
 | `pnpm release` | Same as `build`, plus a zip |
-| `pnpm test` | Tests the stats parser, SSH command building, embed rules, config check and terminal (needs `python3` on this computer) |
+| `pnpm test` | Tests the stats parser, SSH command building, embed rules, config check, links, chat rules and terminal (needs `python3` on this computer) |
 | `pnpm clean` | Deletes build output |
 | `pnpm neu:update` | Downloads the binary version set in `neutralino.config.json` |
 | `pnpm neu:update:latest` | Moves to the newest binaries. Update `@neutralinojs/lib` to match |
@@ -90,7 +100,9 @@ src/lib/terminals.svelte.js   open terminals and their ssh processes
 src/lib/terminal-protocol.js  messages between the app and the helper
 src/lib/terminal-helper.py    runs on the server, see Notes
 src/lib/store.svelte.js  saved settings and apps
-src/lib/sample.js        placeholder messages, removed with the Files feature
+src/lib/chat.svelte.js   ft-chat login, live messages, offline copy (rules: chat-model.js)
+src/lib/downloads.svelte.js  downloads with progress
+src/lib/open.js          opens links and files safely, see Notes
 tests/                   unit tests
 src/app.css              theme (colours, radius, shared controls)
 public/appIcon.png       app icon
@@ -99,7 +111,9 @@ public/appIcon.png       app icon
 ## Notes
 
 - **Native permissions:** the app may only make the calls in `nativeAllowList` and only start the programs in `commandAllowList` (`ssh`). Use native names there: `net.get()` is `net.request`.
-- **Saved data** is in `~/.local/share/fyi.aryo.serveralim/.storage` (Neutralino drops the hyphen from the app ID).
+- **File access** is limited to the Downloads folder by `filesystemScopes`.
+- **Never call `os.open()` directly.** Neutralino puts the address into a shell command without escaping it, so a link could run a program. Use `openUrl()` and `openFile()` from `src/lib/open.js`.
+- **Saved data** is in `~/.local/share/fyi.aryo.serveralim/.storage` (Neutralino drops the hyphen from the app ID). It includes the `ft-chat` login token, not the password.
 - **Apps in tabs** load through an SSH tunnel on `127.0.0.1`, because WebKit drops the login cookies of pages from another address. Neutralino doesn't keep cookies on disk, so apps with cookie logins ask again after a restart.
 - **Terminals** send `terminal-helper.py` over SSH for each session; it is never saved on the server. It is needed because Neutralino has no local terminal device (so plain `ssh` can't pass on window sizes) and damages characters that are split between two chunks of output.
 - **Never give the app iframes `allow-top-navigation`.** Neutralino hands its access token to any page that fills the window.

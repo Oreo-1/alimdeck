@@ -12,7 +12,7 @@ export const store = $state({
 const unreadable = new Set();
 
 // A plain browser (`pnpm dev:web`) has no Neutralino storage.
-async function read(key) {
+export async function readSaved(key) {
   if (!shell.connected) return localStorage.getItem(key);
   try {
     return await storage.getData(key);
@@ -21,11 +21,17 @@ async function read(key) {
     throw error;
   }
 }
-const write = async (key, text) => (shell.connected ? storage.setData(key, text) : localStorage.setItem(key, text));
+export const writeSaved = async (key, text) => (shell.connected ? storage.setData(key, text) : localStorage.setItem(key, text));
+export async function removeSaved(key) {
+  if (!shell.connected) return localStorage.removeItem(key);
+  await storage.setData(key).catch((error) => {
+    if (error.code !== 'NE_ST_STKEYRE') throw error; // wasn't saved
+  });
+}
 
 async function load(key, isValid) {
   try {
-    const text = await read(key);
+    const text = await readSaved(key);
     if (text === null) return;
     const value = JSON.parse(text);
     if (!isValid(value)) throw new Error('unexpected content');
@@ -48,7 +54,7 @@ async function save(key, value) {
   store[key] = value;
   if (unreadable.has(key)) return;
   try {
-    await write(key, JSON.stringify(value));
+    await writeSaved(key, JSON.stringify(value));
     store.error = '';
   } catch (error) {
     store.error = `Could not save your ${key}. They will be lost when the app closes.`;
