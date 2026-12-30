@@ -1,0 +1,9 @@
+node_modules/
+# downloaded by `pnpm neu:update`
+bin/
+# vite output, packaged by neu
+www/
+dist/
+.tmp/
+.storage/
+*.log

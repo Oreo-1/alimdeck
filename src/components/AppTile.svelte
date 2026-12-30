@@ -1,0 +1,28 @@
+<script>
+  import ExternalLink from '@lucide/svelte/icons/external-link';
+  import Pencil from '@lucide/svelte/icons/pencil';
+  import AppIcon from './AppIcon.svelte';
+
+  let { app, onopen, onedit } = $props();
+  let inBrowser = $derived(app.openIn === 'browser');
+</script>
+
+<article class="card tile">
+  <button class="open" title={inBrowser ? 'Open in browser' : 'Open'} onclick={onopen}>
+    <AppIcon name={app.name} icon={app.icon} />
+    <span class="text">
+      <span class="name">{app.name}</span>
+      <span class="port">:{app.port}{#if inBrowser}<ExternalLink size={12} aria-label="opens in browser" />{/if}</span>
+    </span>
+  </button>
+  <button class="icon-btn" aria-label="Edit {app.name}" title="Edit" onclick={onedit}><Pencil size={16} /></button>
+</article>
+
+<style>
+  .tile { display: flex; align-items: center; min-width: 0; height: 76px; padding-right: 10px; transition: background var(--fast); }
+  .tile:hover { background: var(--surface-2); }
+  .open { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; height: 100%; padding: 0 8px 0 14px; border: 0; border-radius: var(--radius); background: transparent; text-align: left; }
+  .text { display: grid; min-width: 0; }
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .port { display: flex; align-items: center; gap: 6px; color: var(--text-dim); font: 13px var(--mono); }
+</style>

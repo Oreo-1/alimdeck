@@ -1,0 +1,127 @@
+import { spawn } from './process.js';
+import { shell } from './shell.svelte.js';
+import { shellCommand, isConfigured, explainError } from './ssh.js';
+import { REMOTE_SCRIPT, createReader, rates } from './stats-parse.js';
+
+const HISTORY = 30; // one minute
+const RETRY_SECONDS = [2, 5, 10, 30];
+const SILENCE_MS = 20_000;
+
+export const stats = $state({
+  /** 'unset' | 'connecting' | 'connected' | 'error' */
+  phase: 'unset',
+  error: '',
+  retrying: false,
+  uptime: null,
+  cores: null,
+  memory: null,
+  network: null,
+  disks: [],
+  cpuHistory: [],
+  downHistory: [],
+  up: null,
+});
+
+let server = null;
+let connection = null; // changes on every attempt, so late events from an old one are ignored
+let attempts = 0;
+let retryTimer;
+
+/** Connects, replacing any earlier connection. */
+export function connectStats(newServer) {
+  disconnect();
+  server = newServer;
+  attempts = 0;
+  Object.assign(stats, { uptime: null, cores: null, memory: null, network: null, disks: [], cpuHistory: [], downHistory: [], up: null, error: '', retrying: false });
+
+  if (!isConfigured(server)) stats.phase = 'unset';
+  else if (!shell.connected) fail({ retry: false, message: 'Live stats need the desktop app. This is a plain browser.' });
+  else open();
+}
+
+export function retryStats() {
+  disconnect();
+  attempts = 0;
+  open();
+}
+
+function disconnect() {
+  clearTimeout(retryTimer);
+  clearTimeout(connection?.silence);
+  connection?.process?.stop();
+  connection = null;
+}
+
+async function open() {
+  const current = (connection = { process: null, silence: null });
+  const isCurrent = () => connection === current;
+  const readSamples = createReader();
+  let previous = null;
+  let errors = '';
+
+  if (stats.phase !== 'error') stats.phase = 'connecting'; // keep the reason visible between retries
+
+  const giveUp = (problem) => {
+    if (!isCurrent()) return;
+    disconnect();
+    fail(problem);
+  };
+  const expectOutput = () => {
+    clearTimeout(current.silence);
+    current.silence = setTimeout(
+      () => giveUp({ retry: true, message: previous ? 'The server stopped sending stats.' : 'Connected, but the server sent no Linux stats.' }),
+      SILENCE_MS,
+    );
+  };
+
+  try {
+    const process = await spawn(shellCommand(server), {
+      onStdOut(text) {
+        if (!isCurrent()) return;
+        for (const sample of readSamples(text)) {
+          show(sample, previous);
+          previous = sample;
+          expectOutput();
+        }
+      },
+      onStdErr: (text) => (errors = (errors + text).slice(-4000)),
+      onExit: () => giveUp(explainError(errors, server)),
+    });
+    if (!isCurrent()) return process.stop();
+    current.process = process;
+    expectOutput();
+    await process.write(REMOTE_SCRIPT);
+    await process.endInput();
+  } catch (error) {
+    console.error(error);
+    giveUp({ retry: false, message: `Could not start ssh (${error.code ?? error.message}).` });
+  }
+}
+
+function fail({ message, retry }) {
+  Object.assign(stats, { phase: 'error', error: message, retrying: retry });
+  if (!retry) return;
+  const seconds = RETRY_SECONDS[Math.min(attempts++, RETRY_SECONDS.length - 1)];
+  retryTimer = setTimeout(open, seconds * 1000);
+}
+
+const push = (history, value) => [...history, value].slice(-HISTORY);
+
+function show(sample, previous) {
+  const { cpu, down, up } = rates(previous, sample);
+  if (stats.phase !== 'connected') {
+    // A gap would look like a continuous line.
+    Object.assign(stats, { phase: 'connected', error: '', retrying: false, cpuHistory: [], downHistory: [], up: null });
+    attempts = 0;
+  }
+  stats.uptime = sample.uptime;
+  stats.cores = sample.cpu.cores;
+  stats.memory = sample.memory;
+  stats.network = sample.network?.name ?? null;
+  if (sample.disks) stats.disks = sample.disks;
+  if (cpu !== null) stats.cpuHistory = push(stats.cpuHistory, cpu);
+  if (down !== null) {
+    stats.downHistory = push(stats.downHistory, down);
+    stats.up = up;
+  }
+}

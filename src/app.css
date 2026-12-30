@@ -1,0 +1,102 @@
+/* Theme: dark, 6px corners, blue accent. Same feel as the ft-chat mobile app. */
+:root {
+  color-scheme: dark;
+
+  --bg: #111318;
+  --surface: #191c22;
+  --surface-2: #22262e;
+  --surface-3: #2c313b;
+  --border: #323844;
+  --border-strong: #7a8394;
+
+  --text: #e3e6ee;
+  --text-dim: #a4abba;
+
+  --accent: #5b8def;
+  --accent-hover: #7ba3f3;
+  --accent-soft: #24314d;
+  --on-accent: #0b1220;
+
+  /* State only, always next to a text label. */
+  --good: #3fb56b;
+  --warning: #fbb315;
+  --critical: #f0605f;
+
+  --radius: 6px;
+  --rail: 56px;
+  --fast: 180ms;
+  --medium: 280ms;
+
+  --font: system-ui, sans-serif;
+  --mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 var(--font);
+  overflow: hidden;
+}
+h1, h2, p { margin: 0; }
+h2 { font-size: 15px; font-weight: 600; }
+[hidden] { display: none !important; }
+
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
+:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  transition: background var(--fast);
+}
+.btn:hover:not(:disabled) { background: var(--surface-3); }
+.btn.primary { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 600; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn.danger { color: var(--critical); }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-dim);
+  transition: background var(--fast), color var(--fast);
+}
+.icon-btn:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
+
+.field { display: grid; gap: 6px; }
+.field > span { color: var(--text-dim); font-size: 13px; }
+.field input {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+.field input[aria-invalid='true'] { border-color: var(--critical); }
+.error { color: var(--critical); font-size: 13px; }
+
+.card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.hint { color: var(--text-dim); font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+}

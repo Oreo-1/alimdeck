@@ -1,0 +1,58 @@
+{
+  "applicationId": "fyi.aryo.server-alim",
+  "applicationName": "Server Alim",
+  "applicationIcon": "public/appIcon.png",
+  "version": "0.1.0",
+  "defaultMode": "window",
+  "port": 0,
+  "documentRoot": "/www/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "tokenSecurity": "one-time",
+  "storageLocation": "system",
+  "logging": {
+    "enabled": false,
+    "writeToLogFile": false
+  },
+  "nativeAllowList": [
+    "app.*",
+    "net.request",
+    "os.getSpawnedProcesses",
+    "os.open",
+    "os.spawnProcess",
+    "os.updateSpawnedProcess",
+    "storage.getData",
+    "storage.setData"
+  ],
+  "commandAllowList": ["ssh"],
+  "modes": {
+    "window": {
+      "title": "Server Alim",
+      "width": 1200,
+      "height": 800,
+      "minWidth": 900,
+      "minHeight": 600,
+      "center": true,
+      "icon": "/public/appIcon.png",
+      "enableInspector": false,
+      "resizable": true,
+      "injectGlobals": true,
+      "newWindowPolicy": "custom",
+      "exitProcessOnClose": true
+    }
+  },
+  "cli": {
+    "binaryName": "server-alim",
+    "resourcesPath": "/www/",
+    "extensionsPath": "/extensions/",
+    "distributionPath": "dist",
+    "binaryVersion": "6.11.0",
+    "frontendLibrary": {
+      "patchFile": "/index.html",
+      "devUrl": "http://127.0.0.1:5173",
+      "projectPath": "/",
+      "devCommand": "pnpm dev:web"
+    }
+  }
+}

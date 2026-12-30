@@ -1,0 +1,6 @@
+# Tells pnpm not to run install scripts of these optional packages
+# (pulled in by the Neutralino CLI; the app doesn't need them).
+allowBuilds:
+  bufferutil: false
+  es5-ext: false
+  utf-8-validate: false

@@ -1,0 +1,10 @@
+import { defineConfig } from 'vite';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+
+export default defineConfig({
+  plugins: [svelte()],
+  // Must match cli.frontendLibrary.devUrl in neutralino.config.json.
+  server: { host: '127.0.0.1', port: 5173, strictPort: true },
+  // Neutralino packages this folder (cli.resourcesPath); dist/ holds the final app.
+  build: { outDir: 'www', emptyOutDir: true },
+});
