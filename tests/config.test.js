@@ -12,6 +12,7 @@ test('wrong values are named', () => {
     ['dashboard', 'updateSeconds', 0],
     ['dashboard', 'updateSeconds', '2; reboot'], // ends up in the script run on the server
     ['dashboard', 'diskUpdateSeconds', undefined],
+    ['dashboard', 'showGpu', 'no'],
     ['dashboard', 'criticalPercent', 101],
     ['apps', 'defaultOpenIn', 'window'],
     ['connection', 'timeoutSeconds', '10'], // ends up in the ssh command

@@ -2,11 +2,13 @@
 
 const seconds = (max) => [(v) => Number.isInteger(v) && v >= 1 && v <= max, `a whole number from 1 to ${max}`];
 const percent = [(v) => Number.isFinite(v) && v >= 0 && v <= 100, 'a number from 0 to 100'];
+const onOff = [(v) => typeof v === 'boolean', 'true or false'];
 const oneOf = (...values) => [(v) => values.includes(v), `one of: ${values.map((v) => `'${v}'`).join(', ')}`];
 
 const RULES = {
   startPage: oneOf('dashboard', 'terminal', 'files', 'settings'),
   'dashboard.updateSeconds': seconds(3600),
+  'dashboard.showGpu': onOff,
   'dashboard.diskUpdateSeconds': seconds(86400),
   'dashboard.historySeconds': seconds(86400),
   'dashboard.highPercent': percent,

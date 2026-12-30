@@ -36,6 +36,14 @@ Then enter the server in the app under **Settings**.
 
 Behaviour such as the dashboard's update speed, warning levels, timeouts and the start page is set in **`app.config.js`**. Every value is explained there. `pnpm dev` picks changes up by itself; the packaged app needs a new `pnpm build`. Wrong values stop the build with a message.
 
+### Graphics cards
+
+The dashboard finds them by itself; nothing is shown if there are none.
+
+- **NVIDIA** needs `nvidia-smi`, which comes with the driver. If updates get slow, turn on `nvidia-persistenced` on the server.
+- **AMD** works with the normal `amdgpu` driver.
+- **Intel** only tells root its real load, so the number is an estimate: how much of the time the GPU was awake.
+
 ## Commands
 
 | Command | What it does |
@@ -60,7 +68,8 @@ neutralino.config.json   window, permissions, build settings
 src/pages/               one file per page
 src/components/          shared UI parts
 src/lib/ssh.js           validation, ssh commands, error messages
-src/lib/stats*.js        live server stats
+src/lib/stats*.js        live server stats (GPUs: gpu-parse.js)
+src/lib/cpu-temperature.js  CPU temperature sensors
 src/lib/tabs.svelte.js   server apps in tabs
 src/lib/store.svelte.js  saved settings and apps
 src/lib/sample.js        placeholder messages, removed with the Files feature

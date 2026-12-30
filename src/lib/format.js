@@ -12,6 +12,13 @@ export function formatBytes(bytes) {
   return `${value.toFixed(unit === 0 || value >= 100 ? 0 : 1)} ${UNITS[unit]}`;
 }
 
+/** "1.2 of 8.0 GiB", or both units when they differ. */
+export function formatUsage(used, total) {
+  const [a, b] = [formatBytes(used), formatBytes(total)];
+  const unit = b.slice(b.indexOf(' '));
+  return `${a.endsWith(unit) ? a.slice(0, -unit.length) : a} of ${b}`;
+}
+
 export const formatPercent = (value) => `${Math.round(value)}%`;
 
 export function formatUptime(seconds) {

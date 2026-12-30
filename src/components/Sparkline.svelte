@@ -30,8 +30,9 @@
 </div>
 
 <style>
-  .spark { position: relative; height: 40px; }
-  svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .spark { position: relative; height: var(--spark-height, 40px); }
+  /* Absolute, so its proportions never stretch the card. */
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .area { fill: var(--accent); opacity: 0.12; }
   .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border-strong); pointer-events: none; }

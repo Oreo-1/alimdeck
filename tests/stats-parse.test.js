@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createReader, parseDisks, fullestDisk, rates } from '../src/lib/stats-parse.js';
+import { createReader, parseDisks, rates } from '../src/lib/stats-parse.js';
 
 const sample = ({ uptime = 100, cpu = '100 0 50 800 50 0 0 0 0 0', eth = [1000, 500], disk = '' } = {}) => `@begin
 @uptime
@@ -80,9 +80,9 @@ tmpfs tmpfs 800 2 798 1% /run
 /dev/loop3 squashfs 64 64 0 100% /snap/core/1
 overlay overlay 1000 300 600 34% /var/lib/docker/overlay2/x/merged`);
   assert.deepEqual(list.map((d) => d.name), ['/', '/mnt/My Data', '/boot/efi']);
-  assert.equal(fullestDisk(list).name, '/mnt/My Data');
   assert.equal(Math.round(list[0].percent), 33);
   assert.equal(list[0].total, 1000 * 1024);
+  assert.equal(list[0].free, 600 * 1024); // not 700: the rest is reserved for root
 });
 
 test('Proxmox: ZFS datasets become one pool', () => {
@@ -104,5 +104,4 @@ test('btrfs subvolumes and bind mounts are merged', () => {
 
 test('a root on an unusual filesystem is still shown', () => {
   assert.deepEqual(disks('overlay overlay 1000 300 700 30% /').map((d) => d.name), ['/']);
-  assert.equal(fullestDisk([]), null);
 });

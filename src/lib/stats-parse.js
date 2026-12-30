@@ -1,17 +1,23 @@
 // Reads server stats out of plain Linux files. Pure functions, tested in tests/.
 import config from '../../app.config.js';
+import { TEMPERATURE_SCRIPT, parseTemperature } from './cpu-temperature.js';
+import { GPU_SCRIPT, parseGpus } from './gpu-parse.js';
 
-const { updateSeconds, diskUpdateSeconds } = config.dashboard;
+const { updateSeconds, diskUpdateSeconds, showGpu } = config.dashboard;
 const DISK_EVERY = Math.max(1, Math.round(diskUpdateSeconds / updateSeconds)); // samples
 
 /** Runs on the server through `sh`. Nothing is written there. */
 export const REMOTE_SCRIPT = `
 LC_ALL=C; export LC_ALL
+${TEMPERATURE_SCRIPT}
+${showGpu ? GPU_SCRIPT : ''}
 n=0
 while :; do
   echo "@begin"
   echo "@uptime"; cat /proc/uptime
+  ${showGpu ? 'echo "@gpu"; gpus' : ''}
   echo "@cpu"; grep "^cpu" /proc/stat
+  echo "@temperature"; cpu_temperature
   echo "@memory"; grep -E "^(MemTotal|MemAvailable):" /proc/meminfo
   echo "@route"; cat /proc/net/route
   echo "@net"; cat /proc/net/dev
@@ -60,8 +66,10 @@ function parseSample(block) {
   return {
     uptime,
     cpu,
+    temperature: parseTemperature(sections.temperature ?? []),
     memory,
     network: parseNetwork(sections.net ?? [], sections.route ?? []),
+    gpus: parseGpus(sections.gpu ?? []),
     disks: sections.disk ? parseDisks(sections.disk) : null, // null: not in this sample
   };
 }
@@ -148,16 +156,11 @@ export function parseDisks(lines) {
       boot: mounts.every(isBoot),
       used,
       total: zfs ? used + available : size,
-      // Same formula as df: space reserved for root counts as neither used nor free.
+      // Same as df: space reserved for root counts as neither used nor free.
+      free: available,
       percent: used + available > 0 ? (used / (used + available)) * 100 : 0,
     }))
     .sort((a, b) => a.boot - b.boot || a.name.localeCompare(b.name));
-}
-
-/** The disk to worry about first. Boot partitions are small and often nearly full. */
-export function fullestDisk(disks) {
-  const candidates = disks.some((d) => !d.boot) ? disks.filter((d) => !d.boot) : disks;
-  return candidates.reduce((worst, d) => (!worst || d.percent > worst.percent ? d : worst), null);
 }
 
 /** CPU percent and bytes per second between two samples. null when it can't be known. */

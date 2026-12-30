@@ -2,6 +2,7 @@ import config from '../../app.config.js';
 import { spawn } from './process.js';
 import { shell } from './shell.svelte.js';
 import { shellCommand, isConfigured, explainError } from './ssh.js';
+import { gpuPercent } from './gpu-parse.js';
 import { REMOTE_SCRIPT, createReader, rates } from './stats-parse.js';
 
 const { updateSeconds, historySeconds } = config.dashboard;
@@ -17,12 +18,16 @@ export const stats = $state({
   retrying: false,
   uptime: null,
   cores: null,
+  /** Of the CPU, in Celsius. null without a sensor. */
+  temperature: null,
   memory: null,
   network: null,
+  /** { id, name, estimated, memory, temperature, power, history } */
+  gpus: [],
   disks: [],
   cpuHistory: [],
   downHistory: [],
-  up: null,
+  upHistory: [],
 });
 
 let server = null;
@@ -35,7 +40,7 @@ export function connectStats(newServer) {
   disconnect();
   server = newServer;
   attempts = 0;
-  Object.assign(stats, { uptime: null, cores: null, memory: null, network: null, disks: [], cpuHistory: [], downHistory: [], up: null, error: '', retrying: false });
+  Object.assign(stats, { uptime: null, cores: null, temperature: null, memory: null, network: null, gpus: [], disks: [], cpuHistory: [], downHistory: [], upHistory: [], error: '', retrying: false });
 
   if (!isConfigured(server)) stats.phase = 'unset';
   else if (!shell.connected) fail({ retry: false, message: 'Live stats need the desktop app. This is a plain browser.' });
@@ -114,17 +119,24 @@ function show(sample, previous) {
   const { cpu, down, up } = rates(previous, sample);
   if (stats.phase !== 'connected') {
     // A gap would look like a continuous line.
-    Object.assign(stats, { phase: 'connected', error: '', retrying: false, cpuHistory: [], downHistory: [], up: null });
+    Object.assign(stats, { phase: 'connected', error: '', retrying: false, gpus: [], cpuHistory: [], downHistory: [], upHistory: [] });
     attempts = 0;
   }
   stats.uptime = sample.uptime;
   stats.cores = sample.cpu.cores;
+  stats.temperature = sample.temperature;
   stats.memory = sample.memory;
   stats.network = sample.network?.name ?? null;
+  stats.gpus = sample.gpus.map((gpu) => {
+    const { id, name, memory, temperature, power } = gpu;
+    const percent = gpuPercent(gpu, previous, sample);
+    const history = stats.gpus.find((g) => g.id === id)?.history ?? [];
+    return { id, name, memory, temperature, power, estimated: gpu.idleMs !== null, history: percent === null ? history : push(history, percent) };
+  });
   if (sample.disks) stats.disks = sample.disks;
   if (cpu !== null) stats.cpuHistory = push(stats.cpuHistory, cpu);
   if (down !== null) {
     stats.downHistory = push(stats.downHistory, down);
-    stats.up = up;
+    stats.upHistory = push(stats.upHistory, up);
   }
 }

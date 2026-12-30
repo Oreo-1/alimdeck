@@ -11,10 +11,12 @@ export default {
   dashboard: {
     /** Seconds between updates of CPU, memory, network and uptime. */
     updateSeconds: 1,
+    /** Show the server's graphics cards. Turn off if you don't need them. */
+    showGpu: true,
     /** Seconds between disk updates. Rounded to a multiple of updateSeconds. */
     diskUpdateSeconds: 30,
     /** How far back the CPU and network lines go. */
-    historySeconds: 180,
+    historySeconds: 120,
     /** Memory and disks turn yellow ("High") and red ("Critical") from these percentages. */
     highPercent: 75,
     criticalPercent: 90,
