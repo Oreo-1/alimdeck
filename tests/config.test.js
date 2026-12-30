@@ -14,6 +14,8 @@ test('wrong values are named', () => {
     ['dashboard', 'diskUpdateSeconds', undefined],
     ['dashboard', 'showGpu', 'no'],
     ['dashboard', 'criticalPercent', 101],
+    ['terminal', 'fontSize', '14px'],
+    ['terminal', 'scrollbackLines', -1],
     ['apps', 'defaultOpenIn', 'window'],
     ['connection', 'timeoutSeconds', '10'], // ends up in the ssh command
     ['connection', 'reconnectSeconds', []],

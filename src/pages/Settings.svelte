@@ -3,6 +3,7 @@
   import { store, saveSettings } from '../lib/store.svelte.js';
   import { connectStats } from '../lib/stats.svelte.js';
   import { closeAllTabs } from '../lib/tabs.svelte.js';
+  import { closeAllTerminals } from '../lib/terminals.svelte.js';
   import { isHost, isUser, isPort, parsePort } from '../lib/ssh.js';
   import PageHeader from '../components/PageHeader.svelte';
   import Status from '../components/Status.svelte';
@@ -37,6 +38,7 @@
     saved = !store.error;
     if (serverChanged) {
       closeAllTabs();
+      closeAllTerminals();
       connectStats(next);
     }
   }

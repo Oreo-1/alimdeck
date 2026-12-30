@@ -5,7 +5,7 @@ Desktop app for my home server, built with Svelte and Neutralinojs.
 | Page | Planned | Now |
 |---|---|---|
 | Dashboard | Server resources, tiles for apps by port, custom icons | Working |
-| Terminal | xterm.js over SSH, signed in with my SSH key | Layout |
+| Terminal | xterm.js over SSH, signed in with my SSH key | Working |
 | Files | Desktop client for `ft-chat` (PocketBase) | Layout with sample data |
 
 ## Setup
@@ -23,18 +23,19 @@ Nothing has to be installed on a regular Linux server (yet?). It needs:
 - SSH login with a key, without a password prompt.
 - A host key this computer already trusts (connect once in a terminal).
 - `AllowTcpForwarding` not turned off in `sshd_config`, for opening apps in tabs.
+- Python 3.6 or newer, for the terminal.
 
 This should end with `OK`:
 
 ```sh
-ssh -o BatchMode=yes USER@HOST 'head -1 /proc/stat && df -P / && echo OK'
+ssh -o BatchMode=yes USER@HOST 'head -1 /proc/stat && df -P / && python3 --version && echo OK'
 ```
 
 Then enter the server in the app under **Settings**.
 
 ## Configuration
 
-Behaviour such as the dashboard's update speed, warning levels, timeouts and the start page is set in **`app.config.js`**. Every value is explained there. `pnpm dev` picks changes up by itself; the packaged app needs a new `pnpm build`. Wrong values stop the build with a message.
+Behaviour such as the dashboard's update speed, warning levels, the terminal's font, timeouts and the start page is set in **`app.config.js`**. Every value is explained there. `pnpm dev` picks changes up by itself; the packaged app needs a new `pnpm build`. Wrong values stop the build with a message.
 
 ### Graphics cards
 
@@ -43,6 +44,19 @@ The dashboard finds them by itself; nothing is shown if there are none.
 - **NVIDIA** needs `nvidia-smi`, which comes with the driver. If updates get slow, turn on `nvidia-persistenced` on the server.
 - **AMD** works with the normal `amdgpu` driver.
 - **Intel** only tells root its real load, so the number is an estimate: how much of the time the GPU was awake.
+
+## Terminal
+
+| Keys | What they do |
+|---|---|
+| `Ctrl+Shift+C` / `Ctrl+Shift+V` | Copy / paste |
+| `Ctrl+C` | Interrupt, as usual |
+| `Ctrl`+click | Opens a link in the browser |
+| `Ctrl+1` / `2` / `3` | Switches pages; terminals keep running |
+| `Enter` | Starts a new session after one ended |
+
+- Closing a tab or the app ends what runs in it. Use `tmux` on the server for anything that must survive that or a lost connection.
+- The server's welcome text and "Last login" aren't shown. Your shell's startup files do run.
 
 ## Commands
 
@@ -53,7 +67,7 @@ The dashboard finds them by itself; nothing is shown if there are none.
 | `pnpm build` | Builds the app for all platforms into `dist/server-alim/` |
 | `pnpm build:web` | Builds only the UI into `www/` |
 | `pnpm release` | Same as `build`, plus a zip |
-| `pnpm test` | Tests the stats parser, SSH command building, embed rules and config check |
+| `pnpm test` | Tests the stats parser, SSH command building, embed rules, config check and terminal (needs `python3` on this computer) |
 | `pnpm clean` | Deletes build output |
 | `pnpm neu:update` | Downloads the binary version set in `neutralino.config.json` |
 | `pnpm neu:update:latest` | Moves to the newest binaries. Update `@neutralinojs/lib` to match |
@@ -63,7 +77,7 @@ The dashboard finds them by itself; nothing is shown if there are none.
 ## Project layout
 
 ```
-app.config.js            behaviour: update speed, warning levels, timeouts
+app.config.js            behaviour: update speed, warning levels, terminal, timeouts
 neutralino.config.json   window, permissions, build settings
 src/pages/               one file per page
 src/components/          shared UI parts
@@ -71,6 +85,9 @@ src/lib/ssh.js           validation, ssh commands, error messages
 src/lib/stats*.js        live server stats (GPUs: gpu-parse.js)
 src/lib/cpu-temperature.js  CPU temperature sensors
 src/lib/tabs.svelte.js   server apps in tabs
+src/lib/terminals.svelte.js   open terminals and their ssh processes
+src/lib/terminal-protocol.js  messages between the app and the helper
+src/lib/terminal-helper.py    runs on the server, see Notes
 src/lib/store.svelte.js  saved settings and apps
 src/lib/sample.js        placeholder messages, removed with the Files feature
 tests/                   unit tests
@@ -83,6 +100,7 @@ public/appIcon.png       app icon
 - **Native permissions:** the app may only make the calls in `nativeAllowList` and only start the programs in `commandAllowList` (`ssh`). Use native names there: `net.get()` is `net.request`.
 - **Saved data** is in `~/.local/share/fyi.aryo.serveralim/.storage` (Neutralino drops the hyphen from the app ID).
 - **Apps in tabs** load through an SSH tunnel on `127.0.0.1`, because WebKit drops the login cookies of pages from another address. Neutralino doesn't keep cookies on disk, so apps with cookie logins ask again after a restart.
+- **Terminals** send `terminal-helper.py` over SSH for each session; it is never saved on the server. It is needed because Neutralino has no local terminal device (so plain `ssh` can't pass on window sizes) and damages characters that are split between two chunks of output.
 - **Never give the app iframes `allow-top-navigation`.** Neutralino hands its access token to any page that fills the window.
 - **Don't add `buildCommand`** to `neutralino.config.json`: `neu` ignores its exit code and would package old files after a failed UI build.
 - **Blank window on X11 with NVIDIA:** start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1`. Not needed on Wayland.

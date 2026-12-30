@@ -22,6 +22,15 @@ export default {
     criticalPercent: 90,
   },
 
+  terminal: {
+    fontSize: 14,
+    /** The first installed font is used. It has to be a monospace one. */
+    fontFamily: "'JetBrains Mono', 'JetBrainsMono Nerd Font', 'Cascadia Code', 'Adwaita Mono', 'DejaVu Sans Mono', monospace",
+    /** Lines you can scroll back, per terminal. */
+    scrollbackLines: 5000,
+    cursorBlink: true,
+  },
+
   apps: {
     /** Preselected "Open in" choice when adding an app: 'tab' or 'browser'. */
     defaultOpenIn: 'tab',
