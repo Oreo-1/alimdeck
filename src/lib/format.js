@@ -1,3 +1,5 @@
+import config from '../../app.config.js';
+
 const UNITS = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
 
 export function formatBytes(bytes) {
@@ -23,4 +25,7 @@ const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-di
 export const formatTime = (date) => time.format(date);
 
 /** How worrying a fill level is. */
-export const levelOf = (percent) => (percent < 75 ? 'normal' : percent < 90 ? 'high' : 'critical');
+export function levelOf(percent) {
+  const { highPercent, criticalPercent } = config.dashboard;
+  return percent < highPercent ? 'normal' : percent < criticalPercent ? 'high' : 'critical';
+}

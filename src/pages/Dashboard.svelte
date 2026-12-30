@@ -5,9 +5,10 @@
   import Network from '@lucide/svelte/icons/network';
   import Plus from '@lucide/svelte/icons/plus';
   import RotateCw from '@lucide/svelte/icons/rotate-cw';
+  import config from '../../app.config.js';
   import { store, saveApp, removeApp } from '../lib/store.svelte.js';
   import { stats, retryStats } from '../lib/stats.svelte.js';
-  import { INTERVAL_SECONDS, fullestDisk } from '../lib/stats-parse.js';
+  import { fullestDisk } from '../lib/stats-parse.js';
   import { openApp, closeTab } from '../lib/tabs.svelte.js';
   import { showPage } from '../lib/ui.svelte.js';
   import { formatBytes, formatPercent, formatUptime } from '../lib/format.js';
@@ -73,10 +74,10 @@
     <!-- Old numbers are dimmed while disconnected, so they never pass for live ones. -->
     <div class={{ stale: !live }}>
       <div class="stats">
-        <StatCard label="CPU" icon={Cpu} value={show(stats.cpuHistory.at(-1), formatPercent)} detail={stats.cores ? `${stats.cores} cores` : ''} history={stats.cpuHistory} max={100} format={formatPercent} interval={INTERVAL_SECONDS} />
+        <StatCard label="CPU" icon={Cpu} value={show(stats.cpuHistory.at(-1), formatPercent)} detail={stats.cores ? `${stats.cores} cores` : ''} history={stats.cpuHistory} max={100} format={formatPercent} interval={config.dashboard.updateSeconds} />
         <StatCard label="Memory" icon={MemoryStick} value={show(memoryPercent, formatPercent)} detail={stats.memory ? `${formatBytes(stats.memory.used)} of ${formatBytes(stats.memory.total)}` : ''} percent={memoryPercent} />
         <StatCard label={stats.disks.length > 1 ? 'Fullest disk' : 'Disk'} icon={HardDrive} value={show(disk?.percent, formatPercent)} detail={disk ? `${disk.name}, ${formatBytes(disk.total - disk.used)} free` : ''} percent={disk?.percent ?? null} />
-        <StatCard label="Network down" icon={Network} value={show(stats.downHistory.at(-1), rate)} detail={stats.up === null ? '' : `Up ${rate(stats.up)} (${stats.network})`} history={stats.downHistory} format={rate} interval={INTERVAL_SECONDS} />
+        <StatCard label="Network down" icon={Network} value={show(stats.downHistory.at(-1), rate)} detail={stats.up === null ? '' : `Up ${rate(stats.up)} (${stats.network})`} history={stats.downHistory} format={rate} interval={config.dashboard.updateSeconds} />
       </div>
       {#if stats.disks.length > 1}
         <h2>Disks</h2>

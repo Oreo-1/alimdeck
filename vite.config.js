@@ -1,5 +1,9 @@
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import config from './app.config.js';
+import { checkConfig } from './src/lib/config-check.js';
+
+checkConfig(config);
 
 export default defineConfig({
   plugins: [svelte()],

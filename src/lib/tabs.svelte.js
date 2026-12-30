@@ -1,4 +1,5 @@
 import { net, os, events } from '@neutralinojs/lib';
+import config from '../../app.config.js';
 import { spawn } from './process.js';
 import { shell } from './shell.svelte.js';
 import { store } from './store.svelte.js';
@@ -15,8 +16,8 @@ import { allowsEmbedding, redirectTarget } from './embed.js';
 export const tabs = $state([]);
 
 const tunnels = new Map(); // tab id -> { process, localPort }
-const TUNNEL_TIMEOUT_MS = 15_000;
-const APP_TIMEOUT_MS = 8_000;
+const TUNNEL_TIMEOUT_MS = (config.connection.timeoutSeconds + 5) * 1000; // ssh reports its own timeout first
+const APP_TIMEOUT_MS = config.apps.answerTimeoutSeconds * 1000;
 const PORT_ATTEMPTS = 5;
 
 const find = (id) => tabs.find((tab) => tab.id === id);

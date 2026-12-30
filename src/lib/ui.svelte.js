@@ -1,3 +1,4 @@
+import config from '../../app.config.js';
 import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 import SquareTerminal from '@lucide/svelte/icons/square-terminal';
 import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
@@ -12,7 +13,7 @@ export const mainPages = [
 export const settingsPage = { id: 'settings', label: 'Settings', icon: Settings };
 
 /** `tab` is the id of the server app on screen, or null while a page is shown. */
-export const ui = $state({ page: 'dashboard', tab: null });
+export const ui = $state({ page: config.startPage, tab: null });
 
 export function showPage(id) {
   ui.page = id;

@@ -6,9 +6,9 @@
 
   /**
    * One resource. Pass `percent` for a meter, or `history` for a trend line.
-   * `format` turns a history value into text while hovering the line.
+   * `format` turns a history value into text while hovering the line; `interval` is seconds per value.
    */
-  let { label, icon: Icon, value, detail, percent = null, history = null, max, format = String, interval = 2 } = $props();
+  let { label, icon: Icon, value, detail, percent = null, history = null, max, format = String, interval = 1 } = $props();
 
   let hovered = $state(null);
 

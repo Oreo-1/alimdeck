@@ -32,6 +32,10 @@ ssh -o BatchMode=yes USER@HOST 'head -1 /proc/stat && df -P / && echo OK'
 
 Then enter the server in the app under **Settings**.
 
+## Configuration
+
+Behaviour such as the dashboard's update speed, warning levels, timeouts and the start page is set in **`app.config.js`**. Every value is explained there. `pnpm dev` picks changes up by itself; the packaged app needs a new `pnpm build`. Wrong values stop the build with a message.
+
 ## Commands
 
 | Command | What it does |
@@ -41,7 +45,7 @@ Then enter the server in the app under **Settings**.
 | `pnpm build` | Builds the app for all platforms into `dist/server-alim/` |
 | `pnpm build:web` | Builds only the UI into `www/` |
 | `pnpm release` | Same as `build`, plus a zip |
-| `pnpm test` | Tests the stats parser, SSH command building and embed rules |
+| `pnpm test` | Tests the stats parser, SSH command building, embed rules and config check |
 | `pnpm clean` | Deletes build output |
 | `pnpm neu:update` | Downloads the binary version set in `neutralino.config.json` |
 | `pnpm neu:update:latest` | Moves to the newest binaries. Update `@neutralinojs/lib` to match |
@@ -51,6 +55,7 @@ Then enter the server in the app under **Settings**.
 ## Project layout
 
 ```
+app.config.js            behaviour: update speed, warning levels, timeouts
 neutralino.config.json   window, permissions, build settings
 src/pages/               one file per page
 src/components/          shared UI parts

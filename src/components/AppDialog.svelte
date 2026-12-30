@@ -1,4 +1,5 @@
 <script>
+  import config from '../../app.config.js';
   import { readIcon } from '../lib/icon.js';
   import { isPort, parsePort } from '../lib/ssh.js';
   import Upload from '@lucide/svelte/icons/upload';
@@ -16,7 +17,7 @@
   // svelte-ignore state_referenced_locally
   let icon = $state(app?.icon ?? null);
   // svelte-ignore state_referenced_locally
-  let openIn = $state(app?.openIn ?? 'tab');
+  let openIn = $state(app?.openIn ?? config.apps.defaultOpenIn);
 
   let submitted = $state(false);
   let iconError = $state('');

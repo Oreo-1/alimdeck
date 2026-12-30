@@ -1,5 +1,7 @@
 // Builds the ssh commands and explains their errors. No native calls here: see process.js.
 
+import config from '../../app.config.js';
+
 // Values end up on a command line, so only plain names and addresses pass (never a leading "-").
 const HOST_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/;
 const IPV6 = /^(?=.*:.*:)[0-9A-Fa-f:]+$/;
@@ -16,7 +18,7 @@ export const isConfigured = (server) => isHost(server.host) && isUser(server.use
 
 const OPTIONS = [
   'BatchMode=yes', // never wait for a password prompt nobody can see
-  'ConnectTimeout=10',
+  `ConnectTimeout=${config.connection.timeoutSeconds}`,
   'ServerAliveInterval=5',
   'ServerAliveCountMax=3',
   // Ignore settings from ~/.ssh/config that would change what these commands do.

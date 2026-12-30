@@ -1,7 +1,8 @@
 // Reads server stats out of plain Linux files. Pure functions, tested in tests/.
+import config from '../../app.config.js';
 
-export const INTERVAL_SECONDS = 2;
-const DISK_EVERY = 15; // samples, so every 30 seconds
+const { updateSeconds, diskUpdateSeconds } = config.dashboard;
+const DISK_EVERY = Math.max(1, Math.round(diskUpdateSeconds / updateSeconds)); // samples
 
 /** Runs on the server through `sh`. Nothing is written there. */
 export const REMOTE_SCRIPT = `
@@ -17,7 +18,7 @@ while :; do
   if [ $n -eq 0 ]; then echo "@disk"; df -PkTl 2>/dev/null; n=${DISK_EVERY}; fi
   n=$((n - 1))
   echo "@end" || exit
-  sleep ${INTERVAL_SECONDS}
+  sleep ${updateSeconds}
 done
 `;
 

@@ -1,11 +1,14 @@
+import config from '../../app.config.js';
 import { spawn } from './process.js';
 import { shell } from './shell.svelte.js';
 import { shellCommand, isConfigured, explainError } from './ssh.js';
 import { REMOTE_SCRIPT, createReader, rates } from './stats-parse.js';
 
-const HISTORY = 30; // one minute
-const RETRY_SECONDS = [2, 5, 10, 30];
-const SILENCE_MS = 20_000;
+const { updateSeconds, historySeconds } = config.dashboard;
+const HISTORY = Math.max(2, Math.round(historySeconds / updateSeconds)); // samples
+const RETRY_SECONDS = config.connection.reconnectSeconds;
+// Must outlast connecting and a few slow samples, whatever the config says.
+const SILENCE_MS = Math.max(20, config.connection.timeoutSeconds + 10, updateSeconds * 3) * 1000;
 
 export const stats = $state({
   /** 'unset' | 'connecting' | 'connected' | 'error' */

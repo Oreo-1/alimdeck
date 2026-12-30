@@ -2,12 +2,12 @@
   import Paperclip from '@lucide/svelte/icons/paperclip';
   import SendHorizontal from '@lucide/svelte/icons/send-horizontal';
   import X from '@lucide/svelte/icons/x';
+  import config from '../../app.config.js';
   import { formatBytes } from '../lib/format.js';
 
   let { onsend } = $props();
 
-  // Same per-message limit as the mobile app (Cloudflare tunnel request cap).
-  const MAX_UPLOAD_BYTES = 95 * 1024 * 1024;
+  const MAX_UPLOAD_BYTES = config.files.maxUploadMiB * 1024 * 1024;
 
   let text = $state('');
   let files = $state.raw([]);
