@@ -5,7 +5,11 @@ export const store = $state({
   loaded: false,
   error: '',
   settings: { host: '', user: '', port: 22, pocketbaseUrl: '' },
-  /** { id, name, port, protocol: 'http' | 'https' (missing: http), icon: data URL or null, openIn: 'tab' | 'browser' } */
+  /**
+   * On the server: { id, name, icon, port, protocol: 'http' | 'https' (missing: http), openIn: 'tab' | 'browser' }
+   * Website: { id, name, icon, website: address, port: null }
+   * `icon` is a data URL or null.
+   */
   apps: [],
 });
 

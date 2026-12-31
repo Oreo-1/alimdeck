@@ -11,6 +11,15 @@ export function safeUrl(text) {
   return ['http:', 'https:'].includes(url.protocol) ? encode(url.href) : null;
 }
 
+/** What someone typed as a website to a full address, or null. Without http(s):// it becomes https://. */
+export function parseWebsite(text) {
+  const typed = text.trim();
+  if (/^[a-z][a-z\d+.-]*:\/\//i.test(typed)) return safeUrl(typed);
+  const url = safeUrl(`https://${typed}`);
+  // "mailto:me@example.com" would otherwise pass as a user name and password.
+  return url && !new URL(url).username ? url : null;
+}
+
 /** Opens a web link in the browser. Always use this instead of os.open(). */
 export function openUrl(text) {
   const url = safeUrl(text);

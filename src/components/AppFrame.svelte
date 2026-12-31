@@ -51,8 +51,7 @@
 {/if}
 
 <style>
-  /* Web pages without a background of their own expect white. */
-  iframe { flex: 1; width: 100%; border: 0; background: #fff; color-scheme: normal; }
+  iframe { flex: 1; width: 100%; border: 0; background: #fff; color-scheme: dark; }
   .bar {
     position: absolute;
     inset: 0 0 auto;

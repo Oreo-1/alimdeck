@@ -4,7 +4,7 @@ Desktop app for my home server, built with Svelte and Neutralinojs.
 
 | Page | Planned | Now |
 |---|---|---|
-| Dashboard | Server resources, tiles for apps by port, custom icons | Working |
+| Dashboard | Server resources, tiles for apps by port and for websites, custom icons | Working |
 | Terminal | xterm.js over SSH, signed in with my SSH key | Working |
 | Files | Desktop client for `ft-chat` (PocketBase) | Working |
 
@@ -124,6 +124,7 @@ public/appIcon.png       app icon
 - **Never call `os.open()` directly.** Neutralino puts the address into a shell command without escaping it, so a link could run a program. Use `openUrl()` and `openFile()` from `src/lib/open.js`.
 - **Saved data** is in `~/.local/share/fyi.aryo.serveralim/.storage` (Neutralino drops the hyphen from the app ID). It includes the `ft-chat` login token, not the password.
 - **HTTPS apps** always open in the browser. Tabs load from `127.0.0.1`, where the app's certificate isn't valid, and WebKit drops `Secure` login cookies without HTTPS.
+- **Websites** added as a tile always open in the browser too. Many refuse to be shown inside another page, and WebKit would drop their login cookies.
 - **Apps in tabs** load through an SSH tunnel on `127.0.0.1`, because WebKit drops the login cookies of pages from another address. Neutralino doesn't keep cookies on disk, so apps with cookie logins ask again after a restart.
 - **Terminals** send `terminal-helper.py` over SSH for each session; it is never saved on the server. It is needed because Neutralino has no local terminal device (so plain `ssh` can't pass on window sizes) and damages characters that are split between two chunks of output.
 - **Never give the app iframes `allow-top-navigation`.** Neutralino hands its access token to any page that fills the window.

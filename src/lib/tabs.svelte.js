@@ -24,6 +24,8 @@ const PORT_ATTEMPTS = 5;
 const find = (id) => tabs.find((tab) => tab.id === id);
 
 export function openApp(app) {
+  // Most websites refuse to be shown in a tab, and WebKit would drop their login cookies.
+  if (app.website) return openUrl(app.website);
   // Tabs load from 127.0.0.1, where no certificate is valid, and without HTTPS the window drops "Secure" login cookies.
   if (app.openIn === 'browser' || app.protocol === 'https' || !shell.connected) return openInBrowser(app);
 
@@ -34,7 +36,7 @@ export function openApp(app) {
   showTab(app.id);
 }
 
-/** `app` is an app or its tab. */
+/** `app` is a server app or its tab. */
 export const openInBrowser = (app) => openUrl(directUrl(store.settings, app));
 
 export function closeTab(id) {
