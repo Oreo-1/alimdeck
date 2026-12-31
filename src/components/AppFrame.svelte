@@ -19,12 +19,14 @@
   the window, so an app that could replace this one would be able to run ssh.
 -->
 {#if tab.url}
-  <iframe
-    src={tab.url}
-    title={name}
-    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
-    allow="fullscreen; clipboard-write"
-  ></iframe>
+  {#key tab.loads}
+    <iframe
+      src={tab.url}
+      title={name}
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
+      allow="fullscreen; clipboard-write"
+    ></iframe>
+  {/key}
 {/if}
 
 {#if tab.status === 'lost'}

@@ -10,7 +10,7 @@
   import { store } from '../lib/store.svelte.js';
   import { isConfigured } from '../lib/ssh.js';
   import { showPage } from '../lib/ui.svelte.js';
-  import { connect, sendInput, sendSize, sendShown } from '../lib/terminals.svelte.js';
+  import { connect, onRestart, sendInput, sendSize, sendShown } from '../lib/terminals.svelte.js';
 
   /** `terminal` is an entry of terminals.list. `isVisible`: its tab and the page are on screen. */
   let { terminal, isVisible } = $props();
@@ -87,8 +87,10 @@
     const observer = new ResizeObserver(() => container.clientWidth && fitter.fit());
     observer.observe(container);
     start();
+    const forgetRestart = onRestart(terminal.id, restart);
 
     return () => {
+      forgetRestart();
       observer.disconnect();
       term.dispose();
     };

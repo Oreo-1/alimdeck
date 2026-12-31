@@ -1,5 +1,6 @@
 <script>
-  import { ui, handleShortcut } from './lib/ui.svelte.js';
+  import { ui } from './lib/ui.svelte.js';
+  import { handleShortcut } from './lib/shortcuts.js';
   import { store } from './lib/store.svelte.js';
   import { stats } from './lib/stats.svelte.js';
   import { tabs, reconnectLostTabs } from './lib/tabs.svelte.js';

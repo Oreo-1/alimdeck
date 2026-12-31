@@ -13,6 +13,7 @@ import { startScript, inputLine, sizeLine, shownLine, createDecoder } from './te
 export const terminals = $state({ list: [], activeId: null, autoOpened: false });
 
 const sessions = new Map(); // terminal id -> { process, outbox, isSending }
+const restarts = new Map(); // terminal id -> function of its TerminalView
 const WRITE_SIZE = 16 * 1024;
 let nextId = 1;
 
@@ -43,6 +44,13 @@ export function closeAllTerminals() {
   for (const { id } of [...terminals.list]) closeTerminal(id);
   terminals.autoOpened = false;
 }
+
+/** TerminalView knows the size and shows the output, so it does the restarting. Returns a function that undoes this. */
+export function onRestart(id, restart) {
+  restarts.set(id, restart);
+  return () => restarts.delete(id);
+}
+export const restartTerminal = (id) => restarts.get(id)?.();
 
 function disconnect(id) {
   const session = sessions.get(id);

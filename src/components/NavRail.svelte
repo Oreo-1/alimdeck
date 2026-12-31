@@ -1,6 +1,10 @@
 <script>
+  import RotateCw from '@lucide/svelte/icons/rotate-cw';
   import { getUnread } from '../lib/chat.svelte.js';
+  import { getRefresh } from '../lib/refresh.js';
   import { ui, mainPages, settingsPage, showPage } from '../lib/ui.svelte.js';
+
+  let refresh = $derived(getRefresh());
 </script>
 
 {#snippet item(page, shortcut, unread = 0)}
@@ -21,6 +25,10 @@
     {@render item(page, `Ctrl+${i + 1}`, page.id === 'files' ? getUnread() : 0)}
   {/each}
   <div class="spacer"></div>
+  <button class="item" aria-label="Refresh" disabled={!refresh} onclick={() => refresh()}>
+    <RotateCw size={22} />
+    <span class="tip" aria-hidden="true">Refresh<kbd>Ctrl+R</kbd></span>
+  </button>
   {@render item(settingsPage)}
 </nav>
 
@@ -49,7 +57,7 @@
     color: var(--text-dim);
     transition: background var(--fast), color var(--fast);
   }
-  .item:hover { background: var(--surface-3); color: var(--text); }
+  .item:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
   .item[aria-current] { background: var(--accent-soft); color: var(--accent-hover); }
 
   .unread {
@@ -82,6 +90,6 @@
     opacity: 0;
     transition: opacity var(--fast);
   }
-  .item:hover .tip, .item:focus-visible .tip { opacity: 1; }
+  .item:hover:not(:disabled) .tip, .item:focus-visible .tip { opacity: 1; }
   kbd { margin-left: 8px; color: var(--text-dim); font: 12px var(--mono); }
 </style>

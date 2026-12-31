@@ -10,9 +10,10 @@ import { allowsEmbedding, redirectTarget } from './embed.js';
 
 /**
  * Open server apps, in the order they were opened. One tab per app:
- * { id, port, url, status, message }
+ * { id, port, url, status, message, loads }
  * status: 'opening' | 'ready' | 'blocked' (must use the browser) | 'failed' | 'lost' (was ready)
  * `url` is set once the page may load, and stays set so a short disconnect doesn't reload it.
+ * Raising `loads` loads the page again.
  */
 export const tabs = $state([]);
 
@@ -30,7 +31,7 @@ export function openApp(app) {
   if (app.openIn === 'browser' || app.protocol === 'https' || !shell.connected) return openInBrowser(app);
 
   if (!find(app.id)) {
-    tabs.push({ id: app.id, port: app.port, url: null, status: 'opening', message: '' });
+    tabs.push({ id: app.id, port: app.port, url: null, status: 'opening', message: '', loads: 0 });
     connect(app.id);
   }
   showTab(app.id);
@@ -56,6 +57,13 @@ export function closeAllTabs() {
 
 export function retryTab(id) {
   connect(id);
+}
+
+/** Loads the app's start page again: the address inside another site's frame can't be read. */
+export function refreshTab(id) {
+  const tab = find(id);
+  if (tab?.status === 'ready') tab.loads++;
+  else connect(id);
 }
 
 /** After the server comes back, pages that were open keep their place. */
