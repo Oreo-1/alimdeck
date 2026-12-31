@@ -34,7 +34,7 @@
 
 <style>
   nav {
-    grid-area: 2 / 1;
+    grid-area: 3 / 1;
     display: flex;
     flex-direction: column;
     align-items: center;

@@ -1,14 +1,6 @@
-import { app } from '@neutralinojs/lib';
 import { getRefresh } from './refresh.js';
-import { shell } from './shell.svelte.js';
 import { mainPages, showPage } from './ui.svelte.js';
-
-function quit() {
-  if (!shell.connected) return;
-  // On Linux, app.exit() of Neutralino 6.11 closes the window from the wrong thread and crashes.
-  if (window.NL_OS === 'Linux') app.killProcess();
-  else app.exit();
-}
+import { quit } from './window.svelte.js';
 
 /** Ctrl + key. They win over the terminal, so don't use keys that shells need, or leave them alone with `skip`. */
 const shortcuts = {

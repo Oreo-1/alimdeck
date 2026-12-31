@@ -28,7 +28,15 @@
     "os.spawnProcess",
     "os.updateSpawnedProcess",
     "storage.getData",
-    "storage.setData"
+    "storage.setData",
+    "window.beginDrag",
+    "window.getSize",
+    "window.isMaximized",
+    "window.maximize",
+    "window.minimize",
+    "window.setSize",
+    "window.show",
+    "window.unmaximize"
   ],
   "commandAllowList": ["ssh"],
   "filesystemScopes": {
@@ -45,6 +53,9 @@
       "icon": "/public/appIcon.png",
       "enableInspector": false,
       "resizable": true,
+      "borderless": true,
+      "hidden": true,
+      "useSavedState": false,
       "injectGlobals": true,
       "newWindowPolicy": "custom",
       "exitProcessOnClose": true

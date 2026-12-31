@@ -63,6 +63,12 @@ They don't work while the cursor is inside an app's tab, because that page gets 
 | An app's tab | Loads the app's start page again, or retries the connection if it was lost |
 | Terminal | Starts a new session if the old one ended. Off while it runs, because that would end what runs in it |
 
+## Window
+
+The app draws its own title bar. Drag it to move the window, double-click it to maximize. The size is remembered.
+
+Resize with the right edge, the bottom edge or the corner between them. The left and top edges don't work, because Wayland doesn't let an app move its own window.
+
 ## Terminal
 
 | Keys | What they do |
@@ -124,6 +130,7 @@ src/lib/chat.svelte.js   ft-chat login, live messages, offline copy (rules: chat
 src/lib/downloads.svelte.js  downloads with progress
 src/lib/refresh.js       what refreshing does on each page
 src/lib/shortcuts.js     keyboard shortcuts
+src/lib/window.svelte.js  moving, resizing, closing and the remembered size of the window
 src/lib/open.js          opens links and files safely, see Notes
 tests/                   unit tests
 src/app.css              theme (colours, radius, shared controls)
@@ -141,6 +148,7 @@ public/appIcon.png       app icon
 - **Apps in tabs** load through an SSH tunnel on `127.0.0.1`, because WebKit drops the login cookies of pages from another address. Neutralino doesn't keep cookies on disk, so apps with cookie logins ask again after a restart.
 - **Terminals** send `terminal-helper.py` over SSH for each session; it is never saved on the server. It is needed because Neutralino has no local terminal device (so plain `ssh` can't pass on window sizes) and damages characters that are split between two chunks of output.
 - **Never give the app iframes `allow-top-navigation`.** Neutralino hands its access token to any page that fills the window.
+- **The window starts hidden** (`hidden` in `neutralino.config.json`) and `src/lib/window.svelte.js` shows it at its last size. If the UI fails to load, no window appears; set `hidden` to `false` to see why. Leave `useSavedState` off: with a borderless window it makes the window smaller at every start.
 - **The right-click menu** is turned off in `src/main.js`. Pages inside app tabs still have it, because this app can't reach into them and Neutralino has no setting for it.
 - **Don't add `buildCommand`** to `neutralino.config.json`: `neu` ignores its exit code and would package old files after a failed UI build.
 - **Blank window on X11 with NVIDIA:** start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1`. Not needed on Wayland.

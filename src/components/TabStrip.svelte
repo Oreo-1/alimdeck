@@ -32,7 +32,7 @@
 
 <style>
   nav {
-    grid-column: 1 / -1;
+    grid-area: 2 / 1 / auto / -1;
     display: flex;
     gap: 4px;
     height: 38px;

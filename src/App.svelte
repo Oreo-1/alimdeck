@@ -5,6 +5,9 @@
   import { stats } from './lib/stats.svelte.js';
   import { tabs, reconnectLostTabs } from './lib/tabs.svelte.js';
   import { untrack } from 'svelte';
+  import { frame, hasOwnFrame } from './lib/window.svelte.js';
+  import TitleBar from './components/TitleBar.svelte';
+  import ResizeEdges from './components/ResizeEdges.svelte';
   import NavRail from './components/NavRail.svelte';
   import TabStrip from './components/TabStrip.svelte';
   import AppFrame from './components/AppFrame.svelte';
@@ -22,7 +25,8 @@
 
 <svelte:window onkeydowncapture={handleShortcut} />
 
-<div class="shell">
+<div class={['shell', { framed: hasOwnFrame && !frame.isMaximized }]}>
+  {#if hasOwnFrame}<TitleBar />{/if}
   {#if tabs.length}<TabStrip />{/if}
   <NavRail />
   <main>
@@ -41,10 +45,13 @@
     {/if}
   </main>
 </div>
+{#if hasOwnFrame && !frame.isMaximized}<ResizeEdges />{/if}
 
 <style>
-  .shell { display: grid; grid-template: auto minmax(0, 1fr) / var(--rail) minmax(0, 1fr); height: 100%; }
-  main { grid-area: 2 / 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .shell { display: grid; grid-template: auto auto minmax(0, 1fr) / var(--rail) minmax(0, 1fr); height: 100%; }
+  /* The desktop draws no edge or shadow around the window. */
+  .framed { border: 1px solid var(--border); }
+  main { grid-area: 3 / 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .banner { padding: 8px 20px; border-bottom: 1px solid var(--border); background: var(--surface); }
   .views { position: relative; flex: 1; min-height: 0; }
   section { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
