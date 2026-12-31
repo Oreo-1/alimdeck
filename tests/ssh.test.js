@@ -37,9 +37,11 @@ test('commands contain nothing the shell would interpret', () => {
   for (const c of [shellCommand(server), tunnelCommand(server, 18096, 8096)]) assert.doesNotMatch(c, /[;|&><$`(){}'"\\\n*?~]/);
 });
 
-test('IPv6 addresses get brackets in URLs', () => {
-  assert.equal(directUrl(server, 80), 'http://192.168.1.10:80');
-  assert.equal(directUrl({ host: 'fd00::1' }, 80), 'http://[fd00::1]:80');
+test('addresses of apps', () => {
+  assert.equal(directUrl(server, { port: 80 }), 'http://192.168.1.10:80'); // saved before there was a protocol
+  assert.equal(directUrl(server, { port: 80, protocol: 'http' }), 'http://192.168.1.10:80');
+  assert.equal(directUrl(server, { port: 9443, protocol: 'https' }), 'https://192.168.1.10:9443');
+  assert.equal(directUrl({ host: 'fd00::1' }, { port: 80 }), 'http://[fd00::1]:80');
 });
 
 test('login problems are never retried automatically', () => {

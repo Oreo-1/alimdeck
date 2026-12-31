@@ -9,7 +9,7 @@
 
   function useBrowser() {
     saveApp(tab.id, { openIn: 'browser' });
-    openInBrowser(tab.port);
+    openInBrowser(tab);
     closeTab(tab.id);
   }
 </script>
@@ -43,7 +43,7 @@
         {#if tab.status === 'failed'}
           <button class="btn primary" onclick={() => retryTab(tab.id)}><RotateCw size={16} />Retry</button>
         {/if}
-        <button class={['btn', { primary: tab.status === 'blocked' }]} onclick={() => openInBrowser(tab.port)}><ExternalLink size={16} />Open in browser</button>
+        <button class={['btn', { primary: tab.status === 'blocked' }]} onclick={() => openInBrowser(tab)}><ExternalLink size={16} />Open in browser</button>
         {#if tab.status === 'blocked'}<button class="btn" onclick={useBrowser}>Always use browser</button>{/if}
       </div>
     {/if}

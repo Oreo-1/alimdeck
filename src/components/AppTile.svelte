@@ -1,10 +1,12 @@
 <script>
   import ExternalLink from '@lucide/svelte/icons/external-link';
+  import Lock from '@lucide/svelte/icons/lock';
   import Pencil from '@lucide/svelte/icons/pencil';
   import AppIcon from './AppIcon.svelte';
 
   let { app, onopen, onedit } = $props();
-  let inBrowser = $derived(app.openIn === 'browser');
+  let isHttps = $derived(app.protocol === 'https');
+  let inBrowser = $derived(isHttps || app.openIn === 'browser');
 </script>
 
 <article class="card tile">
@@ -12,7 +14,7 @@
     <AppIcon name={app.name} icon={app.icon} />
     <span class="text">
       <span class="name">{app.name}</span>
-      <span class="port">:{app.port}{#if inBrowser}<ExternalLink size={12} aria-label="opens in browser" />{/if}</span>
+      <span class="port">:{app.port}{#if isHttps}<Lock size={12} aria-label="HTTPS" />{/if}{#if inBrowser}<ExternalLink size={12} aria-label="opens in browser" />{/if}</span>
     </span>
   </button>
   <button class="icon-btn" aria-label="Edit {app.name}" title="Edit" onclick={onedit}><Pencil size={16} /></button>

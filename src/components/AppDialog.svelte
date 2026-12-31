@@ -18,6 +18,8 @@
   let icon = $state(app?.icon ?? null);
   // svelte-ignore state_referenced_locally
   let openIn = $state(app?.openIn ?? config.apps.defaultOpenIn);
+  // svelte-ignore state_referenced_locally
+  let protocol = $state(app?.protocol ?? 'http');
 
   let submitted = $state(false);
   let iconError = $state('');
@@ -43,7 +45,7 @@
     event.preventDefault();
     submitted = true;
     if (nameError || portError) return;
-    onsave({ name: name.trim(), port: parsePort(port), icon, openIn });
+    onsave({ name: name.trim(), port: parsePort(port), icon, protocol, openIn });
   }
 
   function remove() {
@@ -77,10 +79,20 @@
     </label>
 
     <fieldset>
-      <legend>Open in</legend>
-      <label><input type="radio" value="tab" bind:group={openIn} />Tab in this app</label>
-      <label><input type="radio" value="browser" bind:group={openIn} />Browser</label>
+      <legend>Protocol</legend>
+      <label><input type="radio" value="http" bind:group={protocol} />HTTP</label>
+      <label><input type="radio" value="https" bind:group={protocol} />HTTPS</label>
     </fieldset>
+
+    {#if protocol === 'https'}
+      <p class="hint">HTTPS apps open in your browser. Their certificate isn't valid inside a tab here.</p>
+    {:else}
+      <fieldset>
+        <legend>Open in</legend>
+        <label><input type="radio" value="tab" bind:group={openIn} />Tab in this app</label>
+        <label><input type="radio" value="browser" bind:group={openIn} />Browser</label>
+      </fieldset>
+    {/if}
 
     <div class="buttons">
       {#if app}

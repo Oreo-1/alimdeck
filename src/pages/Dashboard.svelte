@@ -50,8 +50,8 @@
 
   function save(values) {
     const { app } = dialog;
-    // An open tab still points at the old port.
-    if (app && app.port !== values.port) closeTab(app.id);
+    // An open tab still points at the old address.
+    if (app && (app.port !== values.port || values.protocol === 'https')) closeTab(app.id);
     saveApp(app?.id ?? null, values);
     dialog = null;
   }

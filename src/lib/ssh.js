@@ -46,7 +46,8 @@ export function tunnelCommand(server, localPort, appPort) {
 }
 
 /** Address of an app as seen from this computer, without the tunnel. */
-export const directUrl = (server, port) => `http://${server.host.includes(':') ? `[${server.host}]` : server.host}:${port}`;
+export const directUrl = (server, { port, protocol }) =>
+  `${protocol === 'https' ? 'https' : 'http'}://${server.host.includes(':') ? `[${server.host}]` : server.host}:${port}`;
 
 /**
  * Turns ssh's error output into { message, retry }.

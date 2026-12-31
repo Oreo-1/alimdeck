@@ -24,7 +24,8 @@ const PORT_ATTEMPTS = 5;
 const find = (id) => tabs.find((tab) => tab.id === id);
 
 export function openApp(app) {
-  if (app.openIn === 'browser' || !shell.connected) return openInBrowser(app.port);
+  // Tabs load from 127.0.0.1, where no certificate is valid, and without HTTPS the window drops "Secure" login cookies.
+  if (app.openIn === 'browser' || app.protocol === 'https' || !shell.connected) return openInBrowser(app);
 
   if (!find(app.id)) {
     tabs.push({ id: app.id, port: app.port, url: null, status: 'opening', message: '' });
@@ -33,7 +34,8 @@ export function openApp(app) {
   showTab(app.id);
 }
 
-export const openInBrowser = (port) => openUrl(directUrl(store.settings, port));
+/** `app` is an app or its tab. */
+export const openInBrowser = (app) => openUrl(directUrl(store.settings, app));
 
 export function closeTab(id) {
   const index = tabs.findIndex((tab) => tab.id === id);
@@ -159,7 +161,7 @@ async function checkApp(root) {
       response = await net.get(url, { timeout: APP_TIMEOUT_MS });
     } catch (error) {
       if (!error.code?.startsWith('NE_NW_')) throw new Error(`Could not check the app (${error.code ?? error.message}).`);
-      throw new Error("The app isn't answering. Check that it is running, that the port is right, and that the SSH server allows forwarding.");
+      throw new Error("The app isn't answering. Check that it is running, that the port is right, and that the SSH server allows forwarding. If it uses HTTPS, set that on its tile.");
     }
     const next = redirectTarget(response.status, response.headers, url);
     if (next?.external) return { blocked: `This app sends you to ${next.external}, which can't stay signed in inside a tab.` };
@@ -175,6 +177,6 @@ export function handleNewWindows() {
     if (!URL.canParse(detail)) return;
     const url = new URL(detail);
     const tab = tabs.find(({ id }) => url.hostname === '127.0.0.1' && Number(url.port) === tunnels.get(id)?.localPort);
-    openUrl(tab ? directUrl(store.settings, tab.port) + url.pathname + url.search + url.hash : url.href);
+    openUrl(tab ? directUrl(store.settings, tab) + url.pathname + url.search + url.hash : url.href);
   });
 }

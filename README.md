@@ -45,6 +45,15 @@ The dashboard finds them by itself; nothing is shown if there are none.
 - **AMD** works with the normal `amdgpu` driver.
 - **Intel** only tells root its real load, so the number is an estimate: how much of the time the GPU was awake.
 
+## Shortcuts
+
+| Keys | What they do |
+|---|---|
+| `Ctrl+1` / `2` / `3` | Dashboard / Terminal / Files |
+| `Ctrl+Q` | Quits the app, and with it everything that runs in its terminals |
+
+They don't work while the cursor is inside an app's tab, because that page gets the keys. More can be added in `src/lib/ui.svelte.js`.
+
 ## Terminal
 
 | Keys | What they do |
@@ -53,9 +62,9 @@ The dashboard finds them by itself; nothing is shown if there are none.
 | `Ctrl+C` | Interrupt, as usual |
 | `Ctrl+Backspace` | Deletes the word before the cursor (sends `Ctrl+W`) |
 | `Ctrl`+click | Opens a link in the browser |
-| `Ctrl+1` / `2` / `3` | Switches pages; terminals keep running |
 | `Enter` | Starts a new session after one ended |
 
+- Terminals keep running while you use other pages.
 - Closing a tab or the app ends what runs in it. Use `tmux` on the server for anything that must survive that or a lost connection.
 - The server's welcome text and "Last login" aren't shown. Your shell's startup files do run.
 
@@ -114,6 +123,7 @@ public/appIcon.png       app icon
 - **File access** is limited to the Downloads folder by `filesystemScopes`.
 - **Never call `os.open()` directly.** Neutralino puts the address into a shell command without escaping it, so a link could run a program. Use `openUrl()` and `openFile()` from `src/lib/open.js`.
 - **Saved data** is in `~/.local/share/fyi.aryo.serveralim/.storage` (Neutralino drops the hyphen from the app ID). It includes the `ft-chat` login token, not the password.
+- **HTTPS apps** always open in the browser. Tabs load from `127.0.0.1`, where the app's certificate isn't valid, and WebKit drops `Secure` login cookies without HTTPS.
 - **Apps in tabs** load through an SSH tunnel on `127.0.0.1`, because WebKit drops the login cookies of pages from another address. Neutralino doesn't keep cookies on disk, so apps with cookie logins ask again after a restart.
 - **Terminals** send `terminal-helper.py` over SSH for each session; it is never saved on the server. It is needed because Neutralino has no local terminal device (so plain `ssh` can't pass on window sizes) and damages characters that are split between two chunks of output.
 - **Never give the app iframes `allow-top-navigation`.** Neutralino hands its access token to any page that fills the window.

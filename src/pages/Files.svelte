@@ -155,7 +155,7 @@
           {/if}
         </li>
         {#each messages as message, i (message.id)}
-          {@const day = formatDay(new Date(message.created))}
+          {const day = $derived(formatDay(new Date(message.created)))}
           {#if i === 0 || day !== formatDay(new Date(messages[i - 1].created))}<li class="day">{day}</li>{/if}
           <MessageBubble {message} onview={(name) => (viewing = { message, name })} ondelete={() => (deleting = message)} />
         {/each}
