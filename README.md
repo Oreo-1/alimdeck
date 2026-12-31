@@ -69,12 +69,14 @@ They don't work while the cursor is inside an app's tab, because that page gets 
 |---|---|
 | `Ctrl+Shift+C` / `Ctrl+Shift+V` | Copy / paste |
 | `Ctrl+C` | Interrupt, as usual |
+| `Ctrl+F` | Search. `Enter` goes to older matches, `Shift+Enter` to newer ones, `Esc` closes it. The shell doesn't get this key: use `→` to accept a suggestion in fish |
 | `Ctrl+Backspace` | Deletes the word before the cursor (sends `Ctrl+W`) |
 | `Ctrl`+click | Opens a link in the browser |
 | `Enter` | Starts a new session after one ended |
 
 - Terminals keep running while you use other pages.
 - Closing a tab or the app ends what runs in it. Use `tmux` on the server for anything that must survive that or a lost connection.
+- The search covers the lines you can scroll back to (`terminal.scrollbackLines`). Full-screen programs such as `vim`, `less` and `tmux` get `Ctrl+F` themselves; use their own search there.
 - The server's welcome text and "Last login" aren't shown. Your shell's startup files do run.
 
 ## Files

@@ -31,6 +31,8 @@ export default {
     cursorBlink: true,
     /** Bold text uses the bright version of its colour. foot has this off. */
     boldInBrightColors: false,
+    /** Background of the words found by the search. The current one has the selection's colours. */
+    searchMatchColor: '#4d3a00',
     /** Copied from ~/.config/fish/sequences.txt, which sets the colours of foot. Each one is '#rrggbb'. */
     colors: {
       background: '#131317',

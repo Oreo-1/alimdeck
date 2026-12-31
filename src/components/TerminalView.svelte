@@ -2,6 +2,7 @@
   import '@xterm/xterm/css/xterm.css';
   import { Terminal } from '@xterm/xterm';
   import { FitAddon } from '@xterm/addon-fit';
+  import { SearchAddon } from '@xterm/addon-search';
   import { WebLinksAddon } from '@xterm/addon-web-links';
   import { onMount, untrack } from 'svelte';
   import RotateCw from '@lucide/svelte/icons/rotate-cw';
@@ -11,6 +12,7 @@
   import { isConfigured } from '../lib/ssh.js';
   import { showPage } from '../lib/ui.svelte.js';
   import { connect, onRestart, sendInput, sendSize, sendShown } from '../lib/terminals.svelte.js';
+  import TerminalSearch from './TerminalSearch.svelte';
 
   /** `terminal` is an entry of terminals.list. `isVisible`: its tab and the page are on screen. */
   let { terminal, isVisible } = $props();
@@ -23,8 +25,10 @@
   const DELETE_WORD = '\x17';
 
   let container;
-  let term;
+  let term = $state.raw();
   let fitter;
+  const search = new SearchAddon();
+  let searchBar = $state();
   let isStopped = $derived(terminal.status === 'ended' || terminal.status === 'error');
 
   function openLink(event, url) {
@@ -58,8 +62,19 @@
     return event.code !== 'KeyV';
   }
 
+  /** Ctrl+F, wherever the cursor is on this page. Full-screen programs keep it: they have their own search or use it to page. */
+  function onWindowKey(event) {
+    if (!isVisible || event.code !== 'KeyF' || !event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+    if (term.buffer.active.type === 'alternate' && !event.target.closest('.search')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (terminal.isSearching) searchBar.focus();
+    else terminal.isSearching = true;
+  }
+
   onMount(() => {
     term = new Terminal({
+      allowProposedApi: true, // for the highlights of the search
       fontSize: config.terminal.fontSize,
       fontFamily: config.terminal.fontFamily,
       scrollback: config.terminal.scrollbackLines,
@@ -70,6 +85,7 @@
     });
     fitter = new FitAddon();
     term.loadAddon(fitter);
+    term.loadAddon(search);
     term.loadAddon(new WebLinksAddon(openLink));
     term.attachCustomKeyEventHandler(onKey);
     term.open(container);
@@ -97,13 +113,15 @@
   });
 
   $effect(() => {
-    if (isVisible) term.focus();
+    if (isVisible && !terminal.isSearching) term.focus();
   });
   $effect(() => {
     // The empty write waits until all earlier output is on screen.
     if (isStopped) untrack(() => term.write('', () => term.write((term.buffer.active.type === 'alternate' ? LEAVE_FULL_SCREEN : '') + RESET_MODES)));
   });
 </script>
+
+<svelte:window onkeydowncapture={onWindowKey} />
 
 <div class="view" hidden={!isVisible}>
   {#if isStopped}
@@ -116,7 +134,12 @@
       {/if}
     </div>
   {/if}
-  <div class="screen"><div class="xterm-holder" bind:this={container}></div></div>
+  <div class="screen">
+    <div class="xterm-holder" bind:this={container}></div>
+    {#if terminal.isSearching}
+      <TerminalSearch bind:this={searchBar} {term} {search} {isVisible} onclose={() => (terminal.isSearching = false)} />
+    {/if}
+  </div>
 </div>
 
 <style>
@@ -131,6 +154,6 @@
     background: var(--surface);
   }
   .notice .btn { flex: none; }
-  .screen { flex: 1; min-height: 0; padding: 10px 4px 6px 12px; }
+  .screen { position: relative; flex: 1; min-height: 0; padding: 10px 4px 6px 12px; }
   .xterm-holder { height: 100%; }
 </style>

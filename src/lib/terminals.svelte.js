@@ -6,7 +6,7 @@ import { shellCommand, isConfigured, explainError } from './ssh.js';
 import { startScript, inputLine, sizeLine, shownLine, createDecoder } from './terminal-protocol.js';
 
 /**
- * Open terminals, in the order they were opened: { id, title, status, message }
+ * Open terminals, in the order they were opened: { id, title, status, message, isSearching }
  * status: 'connecting' | 'connected' | 'ended' (the shell exited) | 'error'
  * TerminalView shows one and calls connect() once it knows its size.
  */
@@ -21,7 +21,7 @@ const find = (id) => terminals.list.find((terminal) => terminal.id === id);
 
 export function openTerminal() {
   const id = nextId++;
-  terminals.list.push({ id, title: '', status: 'connecting', message: '' });
+  terminals.list.push({ id, title: '', status: 'connecting', message: '', isSearching: false });
   terminals.activeId = id;
 }
 

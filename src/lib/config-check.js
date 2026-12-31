@@ -25,6 +25,7 @@ const RULES = {
   'terminal.scrollbackLines': [(v) => Number.isInteger(v) && v >= 0 && v <= 100_000, 'a whole number from 0 to 100000'],
   'terminal.cursorBlink': onOff,
   'terminal.boldInBrightColors': onOff,
+  'terminal.searchMatchColor': color,
   ...Object.fromEntries(TERMINAL_COLORS.map((name) => [`terminal.colors.${name}`, color])),
   'apps.defaultOpenIn': oneOf('tab', 'browser'),
   'apps.answerTimeoutSeconds': seconds(300),
