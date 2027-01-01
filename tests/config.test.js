@@ -23,6 +23,7 @@ test('wrong values are named', () => {
     ['files', 'maxUploadMiB', -1],
     ['files', 'offlineMessages', 1.5],
   ]) assert.throws(() => checkConfig(withValue(group, key, value)), new RegExp(`${group}\\.${key} must be`));
+  for (const appName of ['', ' ', 'a\nb', 'x'.repeat(41), undefined]) assert.throws(() => checkConfig({ ...config, appName }), /appName must be/);
   assert.throws(() => checkConfig({ ...config, startPage: 'home' }), /startPage must be one of/);
   for (const red of ['red', '#f00', undefined]) {
     assert.throws(() => checkConfig(withValue('terminal', 'colors', { ...config.terminal.colors, red })), /terminal\.colors\.red must be a colour/);

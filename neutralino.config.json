@@ -1,6 +1,6 @@
 {
-  "applicationId": "fyi.aryo.server-alim",
-  "applicationName": "Server Alim",
+  "applicationId": "fyi.aryo.alimdeck",
+  "applicationName": "Alimdeck",
   "applicationIcon": "public/appIcon.png",
   "version": "0.1.0",
   "defaultMode": "window",
@@ -44,7 +44,7 @@
   },
   "modes": {
     "window": {
-      "title": "Server Alim",
+      "title": "Alimdeck",
       "width": 1200,
       "height": 800,
       "minWidth": 900,
@@ -62,7 +62,7 @@
     }
   },
   "cli": {
-    "binaryName": "server-alim",
+    "binaryName": "alimdeck",
     "resourcesPath": "/www/",
     "extensionsPath": "/extensions/",
     "distributionPath": "dist",

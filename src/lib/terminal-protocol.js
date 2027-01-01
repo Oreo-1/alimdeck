@@ -6,11 +6,12 @@
 // Base64, because Neutralino passes program output on as text and replaces every
 // character that happens to be split between two chunks.
 
-/** Shell script that starts the helper. Send nothing else before 'ready': `sh` may read ahead. */
-export function startScript(helper, cols, rows) {
+const quote = (text) => `'${text.replaceAll("'", `'\\''`)}'`;
+
+/** Shell script that starts the helper. `name` is what programs see as the terminal's name. Send nothing else before 'ready': `sh` may read ahead. */
+export function startScript(helper, cols, rows, name) {
   if (![cols, rows].every((n) => Number.isInteger(n) && n > 0 && n < 10_000)) throw new Error('Invalid terminal size');
-  const quoted = `'${helper.replaceAll("'", `'\\''`)}'`;
-  return `command -v python3 >/dev/null 2>&1 || { echo @nopython; exit 1; }\nexec python3 -c ${quoted} ${cols} ${rows}\n`;
+  return `command -v python3 >/dev/null 2>&1 || { echo @nopython; exit 1; }\nexec python3 -c ${quote(helper)} ${cols} ${rows} ${quote(name)}\n`;
 }
 
 export const sizeLine = (cols, rows) => `s ${cols} ${rows}\n`;

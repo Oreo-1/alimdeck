@@ -12,6 +12,16 @@ def set_size(fd, cols, rows):
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
 
 
+def set_name(name):
+    """Tools such as fastfetch show the name of the process that started the shell as the terminal."""
+    try:
+        with open("/proc/self/comm", "wb") as file:
+            # The system keeps 15 bytes. Cut here, so that no character is split.
+            file.write(os.fsencode(name)[:15].decode("utf-8", "ignore").encode("utf-8"))
+    except OSError:
+        pass
+
+
 def start_shell(cols, rows):
     user = pwd.getpwuid(os.getuid())
     shell = user.pw_shell or "/bin/sh"
@@ -62,12 +72,13 @@ def read_output(fd):
     return b"".join(parts)
 
 
-def main(cols, rows):
+def main(cols, rows, name):
     wake_read, wake_write = os.pipe()
     os.set_blocking(wake_write, False)
     signal.set_wakeup_fd(wake_write)
     signal.signal(signal.SIGCHLD, lambda *args: None)
 
+    set_name(name)
     pid, fd = start_shell(cols, rows)
     os.set_blocking(fd, False)
     send(b"@ready")
@@ -128,6 +139,6 @@ def main(cols, rows):
 
 if __name__ == "__main__":
     try:
-        main(int(sys.argv[1]), int(sys.argv[2]))
+        main(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3])
     except BrokenPipeError:
         pass  # the connection is gone

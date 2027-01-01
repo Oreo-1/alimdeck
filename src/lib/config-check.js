@@ -13,6 +13,7 @@ const TERMINAL_COLORS = [
 const color = [(v) => /^#[0-9a-f]{6}$/i.test(v), "a colour such as '#1a2b3c'"];
 
 const RULES = {
+  appName: [(v) => typeof v === 'string' && v.trim() !== '' && v.length <= 40 && !/\p{C}/u.test(v), 'a name of up to 40 characters'],
   startPage: oneOf('dashboard', 'terminal', 'files', 'settings'),
   'dashboard.updateSeconds': seconds(3600),
   'dashboard.showGpu': onOff,

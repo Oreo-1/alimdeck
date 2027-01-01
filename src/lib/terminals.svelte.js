@@ -1,3 +1,4 @@
+import config from '../../app.config.js';
 import helper from './terminal-helper.py?raw';
 import { spawn } from './process.js';
 import { shell } from './shell.svelte.js';
@@ -100,7 +101,7 @@ export async function connect(id, { cols, rows }, onOutput) {
     });
     if (!isCurrent()) return process.stop();
     session.process = process;
-    await process.write(startScript(helper, cols, rows));
+    await process.write(startScript(helper, cols, rows, config.appName));
   } catch (error) {
     console.error(error);
     finish('error', `Could not start ssh (${error.code ?? error.message}).`);

@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 /** Starts the real helper on this computer, the way ssh does on the server. */
-async function open({ cols = 100, rows = 30, env = {}, acknowledge = true } = {}) {
+async function open({ cols = 100, rows = 30, env = {}, acknowledge = true, name = 'Test' } = {}) {
   const child = spawn('/bin/sh', { env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'inherit'] });
   children.add(child);
   const decode = createDecoder();
@@ -37,7 +37,7 @@ async function open({ cols = 100, rows = 30, env = {}, acknowledge = true } = {}
       await new Promise((r) => setTimeout(r, 15));
     }
   };
-  t.send(startScript(helper, cols, rows));
+  t.send(startScript(helper, cols, rows, name));
   await t.until('ready', () => t.events.length);
   return t;
 }
@@ -56,8 +56,8 @@ test('lines', () => {
   assert.equal(inputLine('\xe9', true), 'i 6Q==\n');
   const long = 'aé€😀'.repeat(50_000);
   assert.equal(Buffer.from(inputLine(long).slice(2), 'base64').toString(), long);
-  assert.throws(() => startScript(helper, '80; reboot', 24));
-  assert.throws(() => startScript(helper, 0, 24));
+  assert.throws(() => startScript(helper, '80; reboot', 24, 'Test'));
+  assert.throws(() => startScript(helper, 0, 24, 'Test'));
 });
 
 test('decoder: banners, any chunk size, no Python', () => {
@@ -85,6 +85,13 @@ test('login shell with the right size, resize and exit code', async () => {
   t.type('exit 7\r');
   await t.until('exit', () => t.events.at(-1).type === 'exit');
   assert.equal(t.events.at(-1).code, 7);
+});
+
+test('tools that look up the terminal find the name of the app', async () => {
+  for (const [name, expected] of [['Alimdeck', 'Alimdeck'], ["Bob's $(id) `id`", "Bob's $(id) `id"], ['12345678901234é', '12345678901234']]) {
+    const t = await open({ name });
+    assert.equal(fs.readFileSync(`/proc/${t.child.pid}/comm`, 'utf8'), `${expected}\n`);
+  }
 });
 
 test('every byte arrives unchanged', async () => {

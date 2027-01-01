@@ -5,6 +5,12 @@
 // and your server's address is in the app under Settings.
 
 export default {
+  /**
+   * What the app is called: in the window list, as the terminal's name and in the names of the built files.
+   * The icon is public/appIcon.png.
+   */
+  appName: 'Alimdeck',
+
   /** Page shown when the app starts: 'dashboard', 'terminal', 'files' or 'settings'. */
   startPage: 'dashboard',
 

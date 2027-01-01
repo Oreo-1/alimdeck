@@ -1,4 +1,4 @@
-# Server Alim – desktop app
+# Alimdeck
 
 Desktop app for my home server, built with Svelte and Neutralinojs.
 
@@ -36,6 +36,12 @@ Then enter the server in the app under **Settings**, and the PocketBase address 
 ## Configuration
 
 Behaviour such as the dashboard's update speed, warning levels, the terminal's font and colours, timeouts and the start page is set in **`app.config.js`**. Every value is explained there. `pnpm dev` picks changes up by itself; the packaged app needs a new `pnpm build`. Wrong values stop the build with a message.
+
+### Name
+
+`appName` in `app.config.js` sets what the app is called. `pnpm dev` and `pnpm build` copy it into `neutralino.config.json` (`applicationName`, `title` and `binaryName`), so don't change it there. Replace `public/appIcon.png` for another icon.
+
+After a new name the built files are called differently too, so a menu entry (`.desktop` file) needs the new `Exec` and `StartupWMClass`.
 
 ### Graphics cards
 
@@ -101,10 +107,10 @@ Resize with the right edge, the bottom edge or the corner between them. The left
 |---|---|
 | `pnpm dev` | Runs the app with hot reload (starts Vite by itself) |
 | `pnpm dev:web` | Runs only the UI, for a normal browser at http://127.0.0.1:5173 |
-| `pnpm build` | Builds the app for all platforms into `dist/server-alim/` |
+| `pnpm build` | Builds the app for all platforms into `dist/alimdeck/` |
 | `pnpm build:web` | Builds only the UI into `www/` |
 | `pnpm release` | Same as `build`, plus a zip |
-| `pnpm test` | Tests the stats parser, SSH command building, embed rules, config check, links, chat rules and terminal (needs `python3` on this computer) |
+| `pnpm test` | Tests the stats parser, SSH command building, embed rules, config check, app name, links, chat rules and terminal (needs `python3` on this computer) |
 | `pnpm clean` | Deletes build output |
 | `pnpm neu:update` | Downloads the binary version set in `neutralino.config.json` |
 | `pnpm neu:update:latest` | Moves to the newest binaries. Update `@neutralinojs/lib` to match |
@@ -131,6 +137,7 @@ src/lib/downloads.svelte.js  downloads with progress
 src/lib/refresh.js       what refreshing does on each page
 src/lib/shortcuts.js     keyboard shortcuts
 src/lib/window.svelte.js  moving, resizing, closing and the remembered size of the window
+src/lib/branding.js      copies the app's name to where it's needed
 src/lib/open.js          opens links and files safely, see Notes
 tests/                   unit tests
 src/app.css              theme (colours, radius, shared controls)
@@ -142,7 +149,7 @@ public/appIcon.png       app icon
 - **Native permissions:** the app may only make the calls in `nativeAllowList` and only start the programs in `commandAllowList` (`ssh`). Use native names there: `net.get()` is `net.request`.
 - **File access** is limited to the Downloads folder by `filesystemScopes`.
 - **Never call `os.open()` directly.** Neutralino puts the address into a shell command without escaping it, so a link could run a program. Use `openUrl()` and `openFile()` from `src/lib/open.js`.
-- **Saved data** is in `~/.local/share/fyi.aryo.serveralim/.storage` (Neutralino drops the hyphen from the app ID). It includes the `ft-chat` login token, not the password.
+- **Saved data** is in `~/.local/share/fyi.aryo.alimdeck/.storage` (Neutralino drops the hyphen from the app ID). The app ID still has the app's first name: with another one, the saved data wouldn't be found. It includes the `ft-chat` login token, not the password.
 - **HTTPS apps** always open in the browser. Tabs load from `127.0.0.1`, where the app's certificate isn't valid, and WebKit drops `Secure` login cookies without HTTPS.
 - **Websites** added as a tile always open in the browser too. Many refuse to be shown inside another page, and WebKit would drop their login cookies.
 - **Apps in tabs** load through an SSH tunnel on `127.0.0.1`, because WebKit drops the login cookies of pages from another address. Neutralino doesn't keep cookies on disk, so apps with cookie logins ask again after a restart.
