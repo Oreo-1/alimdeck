@@ -43,6 +43,13 @@ Behaviour such as the dashboard's update speed, warning levels, the terminal's f
 
 After a new name the built files are called differently too, so a menu entry (`.desktop` file) needs the new `Exec` and `StartupWMClass`.
 
+### App status
+
+Tiles of apps on the server show **Online** while something on the server listens on the app's port, and **Offline** otherwise. This comes with the live stats, so it is as quick as `dashboard.updateSeconds` and your apps don't get extra requests. Nothing is shown for websites, or while the server isn't connected.
+
+- An app that hangs, or a Docker container that runs while the app in it has crashed, still counts as online.
+- Ports that are only forwarded by the firewall show as offline even though they work: Docker with `userland-proxy` turned off, or Kubernetes services.
+
 ### Graphics cards
 
 The dashboard finds them by itself; nothing is shown if there are none.

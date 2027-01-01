@@ -34,6 +34,9 @@
   let rows = $derived(1 + Math.ceil(stats.gpus.length / 2));
   const isAlone = (i) => i === stats.gpus.length - 1 && i % 2 === 0; // no partner, so it fills the row
 
+  /** null for websites, and while the server isn't connected. */
+  const isOnline = (app) => (live && stats.ports && app.port ? stats.ports.includes(app.port) : null);
+
   function gpuDetail({ memory, temperature, power, estimated }) {
     const parts = [];
     if (memory) parts.push(formatUsage(memory.used, memory.total));
@@ -107,7 +110,7 @@
   <h2>Apps</h2>
   <div class="apps">
     {#each store.apps as app (app.id)}
-      <AppTile {app} onopen={() => openApp(app)} onedit={() => (dialog = { app })} />
+      <AppTile {app} online={isOnline(app)} onopen={() => openApp(app)} onedit={() => (dialog = { app })} />
     {/each}
     <button class="add" onclick={() => (dialog = { app: null })}><Plus size={18} />Add app</button>
   </div>

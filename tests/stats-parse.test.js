@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createReader, parseDisks, rates } from '../src/lib/stats-parse.js';
+import { spawn } from 'node:child_process';
+import net from 'node:net';
+import { createReader, parseDisks, rates, REMOTE_SCRIPT } from '../src/lib/stats-parse.js';
 
 const sample = ({ uptime = 100, cpu = '100 0 50 800 50 0 0 0 0 0', eth = [1000, 500], disk = '' } = {}) => `@begin
 @uptime
@@ -34,6 +36,33 @@ test('reads a sample, ignoring login banners before it', () => {
   assert.deepEqual(s.memory, { total: 1000 * 1024, used: 600 * 1024 });
   assert.deepEqual(s.network, { name: 'eth0', down: 1000, up: 500 });
   assert.equal(s.disks, null);
+  assert.equal(s.ports, null); // unknown, so apps don't show as offline
+});
+
+test('the real script sees ports open and close', async (t) => {
+  const listen = (host) => new Promise((resolve, reject) => {
+    const server = net.createServer().on('error', reject).listen(0, host, () => resolve(server));
+  });
+  const servers = await Promise.all(['127.0.0.1', '::1'].map(listen));
+  t.after(() => servers.forEach((server) => server.close()));
+  const ports = servers.map((server) => server.address().port);
+
+  const child = spawn('sh', { stdio: ['pipe', 'pipe', 'inherit'] });
+  t.after(() => child.kill());
+  child.stdin.end(REMOTE_SCRIPT.replace(/sleep \d+/, 'sleep 0.1')); // whatever app.config.js says
+  const read = createReader();
+  let isClosed = false;
+  for await (const chunk of child.stdout) {
+    const sample = read(chunk.toString()).at(-1);
+    if (!sample) continue;
+    if (isClosed && !sample.ports?.some((port) => ports.includes(port))) return;
+    if (!isClosed) {
+      for (const port of ports) assert.ok(sample.ports.includes(port), `${port}`);
+      await Promise.all(servers.map((server) => new Promise((resolve) => server.close(resolve))));
+      isClosed = true;
+    }
+  }
+  assert.fail('the script ended');
 });
 
 test('any chunk size gives the same samples', () => {

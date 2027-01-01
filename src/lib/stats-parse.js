@@ -21,6 +21,7 @@ while :; do
   echo "@memory"; grep -E "^(MemTotal|MemAvailable):" /proc/meminfo
   echo "@route"; cat /proc/net/route
   echo "@net"; cat /proc/net/dev
+  echo "@ports"; grep -hoE ":[0-9A-F]{4} [0-9A-F]+:0000 0A " /proc/net/tcp /proc/net/tcp6 2>/dev/null
   if [ $n -eq 0 ]; then echo "@disk"; df -PkTl 2>/dev/null; n=${DISK_EVERY}; fi
   n=$((n - 1))
   echo "@end" || exit
@@ -69,6 +70,7 @@ function parseSample(block) {
     temperature: parseTemperature(sections.temperature ?? []),
     memory,
     network: parseNetwork(sections.net ?? [], sections.route ?? []),
+    ports: parsePorts(sections.ports ?? []),
     gpus: parseGpus(sections.gpu ?? []),
     disks: sections.disk ? parseDisks(sections.disk) : null, // null: not in this sample
   };
@@ -116,6 +118,12 @@ function parseNetwork(lines, routeLines) {
     down: physical.reduce((sum, i) => sum + i.down, 0),
     up: physical.reduce((sum, i) => sum + i.up, 0),
   };
+}
+
+/** Ports that accept connections, from lines such as ":1F90 00000000:0000 0A" (0A: listening). null when it can't be known. */
+function parsePorts(lines) {
+  const ports = new Set(lines.map((l) => parseInt(l.slice(1, 5), 16)).filter(Number.isInteger));
+  return ports.size ? [...ports] : null; // the SSH server listens too, so an empty list means it couldn't be read
 }
 
 const isBoot = (mount) => /^\/(boot|efi)(\/|$)/.test(mount);

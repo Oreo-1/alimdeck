@@ -4,7 +4,8 @@
   import Pencil from '@lucide/svelte/icons/pencil';
   import AppIcon from './AppIcon.svelte';
 
-  let { app, onopen, onedit } = $props();
+  /** `online`: true, false or null when it isn't known. */
+  let { app, online = null, onopen, onedit } = $props();
   let isHttps = $derived(!app.website && app.protocol === 'https');
   let inBrowser = $derived(!!app.website || isHttps || app.openIn === 'browser');
 </script>
@@ -15,6 +16,7 @@
     <span class="text">
       <span class="name">{app.name}</span>
       <span class="address"><span>{app.website ? new URL(app.website).host : `:${app.port}`}</span>{#if isHttps}<Lock size={12} aria-label="HTTPS" />{/if}{#if inBrowser}<ExternalLink size={12} aria-label="opens in browser" />{/if}</span>
+      {#if online !== null}<span class={['state', { online }]}>{online ? 'Online' : 'Offline'}</span>{/if}
     </span>
   </button>
   <button class="icon-btn" aria-label="Edit {app.name}" title="Edit" onclick={onedit}><Pencil size={16} /></button>
@@ -29,4 +31,6 @@
   .address { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-dim); font: 13px var(--mono); }
   .address span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .address :global(svg) { flex: none; }
+  .state { color: var(--critical); font-size: 12px; }
+  .state.online { color: var(--good); }
 </style>

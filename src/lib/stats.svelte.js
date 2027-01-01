@@ -22,6 +22,8 @@ export const stats = $state({
   temperature: null,
   memory: null,
   network: null,
+  /** Ports on which the server accepts connections. null while that isn't known. */
+  ports: null,
   /** { id, name, estimated, memory, temperature, power, history } */
   gpus: [],
   disks: [],
@@ -40,7 +42,7 @@ export function connectStats(newServer) {
   disconnect();
   server = newServer;
   attempts = 0;
-  Object.assign(stats, { uptime: null, cores: null, temperature: null, memory: null, network: null, gpus: [], disks: [], cpuHistory: [], downHistory: [], upHistory: [], error: '', retrying: false });
+  Object.assign(stats, { uptime: null, cores: null, temperature: null, memory: null, network: null, ports: null, gpus: [], disks: [], cpuHistory: [], downHistory: [], upHistory: [], error: '', retrying: false });
 
   if (!isConfigured(server)) stats.phase = 'unset';
   else if (!shell.connected) fail({ retry: false, message: 'Live stats need the desktop app. This is a plain browser.' });
@@ -127,6 +129,7 @@ function show(sample, previous) {
   stats.temperature = sample.temperature;
   stats.memory = sample.memory;
   stats.network = sample.network?.name ?? null;
+  stats.ports = sample.ports;
   stats.gpus = sample.gpus.map((gpu) => {
     const { id, name, memory, temperature, power } = gpu;
     const percent = gpuPercent(gpu, previous, sample);

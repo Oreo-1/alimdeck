@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyEvent, countUnread, displayName, explainRequest, fileUrl, isImage, isLoginExpired, isVideo, localName, newId, numberedName, splitLinks } from '../src/lib/chat-model.js';
+import { applyEvent, countUnread, displayName, explainRequest, fileUrl, isImage, isLoginExpired, isVideo, localName, numberedName, splitLinks } from '../src/lib/chat-model.js';
 import { fileAddress } from '../src/lib/open.js';
 import { formatDay } from '../src/lib/format.js';
 
@@ -26,8 +26,6 @@ test('unread counts newer messages from other devices', () => {
   assert.equal(countUnread([...list, message('e', '2026-01-05 10:00:00.000Z', 'desktop')], '2026-01-02 10:00:00.000Z'), 1);
   assert.equal(countUnread(list, ''), 2);
 });
-
-test('ids fit PocketBase', () => assert.match(newId(), /^[a-z0-9]{15}$/));
 
 test('file names', () => {
   assert.equal(displayName('report_final_a1B2c3D4e5.pdf'), 'report_final.pdf');

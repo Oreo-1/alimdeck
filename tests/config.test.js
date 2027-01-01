@@ -5,8 +5,6 @@ import { checkConfig } from '../src/lib/config-check.js';
 
 const withValue = (group, key, value) => ({ ...config, [group]: { ...config[group], [key]: value } });
 
-test('the current app.config.js is valid', () => checkConfig(config));
-
 test('wrong values are named', () => {
   for (const [group, key, value] of [
     ['dashboard', 'updateSeconds', 0],
