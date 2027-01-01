@@ -91,6 +91,30 @@ Resize with the right edge, the bottom edge or the corner between them. The left
 - The search covers the lines you can scroll back to (`terminal.scrollbackLines`). Full-screen programs such as `vim`, `less` and `tmux` get `Ctrl+F` themselves; use their own search there.
 - The server's welcome text and "Last login" aren't shown. Your shell's startup files do run.
 
+### Copying from vim and neovim
+
+Programs on the server can copy to this computer's clipboard (with OSC 52). In neovim, `"+y` works without any setup, as long as its `clipboard` option isn't set. To make a plain `y` copy too, add this on the **server**:
+
+Neovim, in `~/.config/nvim/init.lua`:
+
+```lua
+if vim.env.SSH_TTY then
+  vim.g.clipboard = 'osc52'
+  vim.o.clipboard = 'unnamedplus'
+end
+```
+
+Vim 8.2 or newer, in `~/.vimrc`:
+
+```vim
+if exists('$SSH_TTY')
+  autocmd TextYankPost * if v:event.operator ==# 'y' | call echoraw("\e]52;c;" . system('base64 -w0', join(v:event.regcontents, "\n") . (v:event.regtype ==# 'V' ? "\n" : '')) . "\x07") | endif
+endif
+```
+
+- `p` in the editor gives back what was copied in the same terminal. For text from this computer, use `Ctrl+Shift+V`: the server can't read this computer's clipboard.
+- Anything shown in the terminal can replace the clipboard, as in most terminals. Look at a command before you paste it into a shell.
+
 ## Files
 
 - Messages are shared live with the phone app. This app writes `desktop` as the device.
@@ -131,6 +155,7 @@ src/lib/tabs.svelte.js   server apps in tabs
 src/lib/terminals.svelte.js   open terminals and their ssh processes
 src/lib/terminal-protocol.js  messages between the app and the helper
 src/lib/terminal-helper.py    runs on the server, see Notes
+src/lib/terminal-clipboard.js  lets vim and other programs copy to this computer
 src/lib/store.svelte.js  saved settings and apps
 src/lib/chat.svelte.js   ft-chat login, live messages, offline copy (rules: chat-model.js)
 src/lib/downloads.svelte.js  downloads with progress

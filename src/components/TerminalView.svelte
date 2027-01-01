@@ -11,6 +11,7 @@
   import { store } from '../lib/store.svelte.js';
   import { isConfigured } from '../lib/ssh.js';
   import { showPage } from '../lib/ui.svelte.js';
+  import { attachClipboard } from '../lib/terminal-clipboard.js';
   import { connect, onRestart, sendInput, sendSize, sendShown } from '../lib/terminals.svelte.js';
   import TerminalSearch from './TerminalSearch.svelte';
 
@@ -35,6 +36,8 @@
     if (event.ctrlKey || event.metaKey) openUrl(url);
   }
 
+  const copy = (text) => navigator.clipboard.writeText(text).catch(console.error);
+
   function start() {
     connect(terminal.id, term, (data) => term.write(data, () => sendShown(terminal.id, data.length)));
     term.focus();
@@ -55,7 +58,7 @@
     if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey) return true;
     if (event.code === 'KeyC') {
       event.preventDefault();
-      if (event.type === 'keydown' && term.hasSelection()) navigator.clipboard.writeText(term.getSelection()).catch(console.error);
+      if (event.type === 'keydown' && term.hasSelection()) copy(term.getSelection());
       return false;
     }
     // The browser pastes by itself, and xterm.js handles that event.
@@ -87,6 +90,7 @@
     term.loadAddon(fitter);
     term.loadAddon(search);
     term.loadAddon(new WebLinksAddon(openLink));
+    attachClipboard(term, copy);
     term.attachCustomKeyEventHandler(onKey);
     term.open(container);
     fitter.fit();
